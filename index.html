@@ -2,617 +2,968 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catálogo Laboratorio Dental</title>
-    <meta name="description" content="Catálogo profesional de servicios de laboratorio dental">
-    <meta name="theme-color" content="#0b0e11">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Catálogo Premium | Rosas Dent</title>
+    <meta name="description" content="Laboratorio dental de alta estética. Tecnología CAD/CAM, precisión para odontólogos y sonrisas naturales para pacientes.">
+    <meta name="theme-color" content="#030712">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        /* VARIABLES GLOBALES */
+        /* ==================== VARIABLES "PRO" ==================== */
         :root {
-            --bg-color: #0b0e11;
-            --card-bg: #15191e;
-            --accent-color: #00a8ff;
+            --bg-base: #030712; 
+            --bg-glass: rgba(17, 24, 39, 0.7); 
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-cyan: #00f2fe; 
+            --accent-blue: #4facfe;
+            --accent-gold: #f59e0b; 
             --text-main: #ffffff;
-            --whatsapp-green: #25d366;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            
+            --gradient-pro: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            
+            --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            --shadow-glow: 0 10px 25px rgba(0, 242, 254, 0.4);
+            
+            --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         }
 
-        /* RESETEO BÁSICO */
-        * { 
-            margin: 0; 
-            padding: 0; 
-            box-sizing: border-box; 
+        /* ==================== RESET & BASE ==================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html { 
+            scroll-behavior: smooth; 
+            font-size: 16px; 
+            max-width: 100%;
         }
-
+        
         body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: var(--bg-color); 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-base); 
             color: var(--text-main); 
             line-height: 1.6; 
             overflow-x: hidden; 
+            width: 100%; 
+            -webkit-font-smoothing: antialiased;
         }
+        
+        img, video { max-width: 100%; height: auto; display: block; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; width: 0%; height: 3px;
+            background: var(--gradient-pro); z-index: 9999;
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+
+        /* ==================== PANTALLA DE CARGA (PRELOADER) ==================== */
+        #preloader {
+            position: fixed; inset: 0; background: var(--bg-base); z-index: 10000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #preloader.hidden { opacity: 0; visibility: hidden; }
+        .preloader-content { text-align: center; padding: 0 20px; }
+        .preloader-icon {
+            font-size: 4rem; background: var(--gradient-pro); -webkit-background-clip: text; color: transparent;
+            margin-bottom: 20px; animation: pulse-glow 2s infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 0 rgba(0, 242, 254, 0)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.6)); transform: scale(1.1); }
+        }
+        .preloader-title { font-size: 2rem; font-weight: 800; margin-bottom: 30px; letter-spacing: 2px; }
+        .btn-enter {
+            background: var(--gradient-pro); color: #fff; border: none; padding: 15px 40px;
+            font-size: 1.1rem; font-weight: 700; border-radius: 50px; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 1px; box-shadow: var(--shadow-glow);
+            transition: var(--transition-smooth); width: 100%; max-width: 300px;
+        }
+        .btn-enter:hover { transform: translateY(-5px) scale(1.05); }
 
         /* ==================== NAVBAR ==================== */
         .navbar { 
-            position: fixed; 
-            top: 0; 
-            width: 100%; 
-            background: rgba(11, 14, 17, 0.95); 
-            z-index: 1000; 
-            padding: 15px 0; 
-            border-bottom: 1px solid #222; 
+            position: fixed; top: 0; width: 100%; background: transparent;
+            z-index: 1000; padding: 20px 0; border-bottom: 1px solid transparent; 
+            transition: var(--transition-smooth);
         }
-
-        .navbar-container { 
-            max-width: 1200px; 
-            margin: 0 auto; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            padding: 0 20px; 
+        .navbar.scrolled { 
+            padding: 15px 0; background: rgba(3, 7, 18, 0.85); 
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass); box-shadow: var(--shadow-glass); 
         }
-
-        .navbar-logo { 
-            font-weight: 800; 
-            font-size: 1.2rem; 
-        }
-
-        .navbar-menu { 
-            display: flex; 
-            gap: 20px; 
-        }
-
+        .navbar-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; }
+        .navbar-logo { font-weight: 800; font-size: 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 10px; text-decoration: none;}
+        .navbar-logo i { color: var(--accent-cyan); font-size: 1.8rem; }
+        .navbar-menu { display: flex; gap: 40px; align-items: center; }
         .nav-link { 
-            color: var(--text-main); 
-            text-decoration: none; 
-            font-size: 0.85rem; 
-            font-weight: 500; 
-            transition: 0.3s; 
-            text-transform: uppercase; 
-            letter-spacing: 1px; 
+            color: var(--text-muted); text-decoration: none; font-size: 0.85rem; 
+            font-weight: 600; transition: var(--transition-smooth); text-transform: uppercase; letter-spacing: 1.5px;
         }
+        .nav-link:hover, .nav-link.active { color: var(--text-main); text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .hamburger { display: none; cursor: pointer; border: none; background: transparent; color: var(--text-main); font-size: 1.5rem; transition: 0.3s; }
 
-        .nav-link:hover { 
-            color: var(--accent-color); 
+        /* ==================== CONTROLES FLOTANTES ==================== */
+        .btn-up {
+            position: fixed; bottom: 30px; left: 30px; background: var(--bg-glass); backdrop-filter: blur(10px);
+            width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: var(--text-main); font-size: 1.2rem; border: 1px solid var(--border-glass);
+            cursor: pointer; z-index: 1000; transition: var(--transition-smooth); opacity: 0; visibility: hidden; transform: translateY(20px); text-decoration: none;
         }
+        .btn-up.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .btn-up:hover { background: var(--accent-cyan); border-color: transparent; color: #000; box-shadow: var(--shadow-glow); transform: translateY(-5px); }
 
-        /* ==================== HEADER SLIDER ==================== */
-        header { 
-            height: 65vh; 
-            position: relative; 
-            overflow: hidden; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            text-align: center;
-            background-color: #000;
-        }
-
-        .slide {
-            position: absolute;
-            top: 0; 
-            left: 0;
-            width: 100%; 
-            height: 100%;
-            background-size: cover;
-            background-position: center;
-            opacity: 0;
-            transition: opacity 1s ease-in-out;
-            z-index: 1;
-        }
-
-        .slide.active { 
-            opacity: 1; 
-        }
-
-        header::after {
-            content: '';
-            position: absolute;
-            top: 0; 
-            left: 0;
-            width: 100%; 
-            height: 100%;
-            background: linear-gradient(rgba(0,0,0,0.2), rgba(11,14,17,1));
-            z-index: 2;
-        }
-
-        .header-content { 
-            position: relative; 
-            z-index: 3; 
-            padding: 0 20px; 
-        }
-
-        header h1 { 
-            font-size: 3.5rem; 
-            font-weight: 800; 
-            text-shadow: 2px 2px 20px rgba(0,0,0,0.9); 
-            margin-bottom: 10px; 
-        }
-
-        header p { 
-            color: var(--accent-color); 
-            font-size: 1.2rem; 
-            font-weight: 600; 
-            letter-spacing: 2px; 
-            text-transform: uppercase; 
-        }
-
-        /* ==================== SECCIÓN DESTACADOS ==================== */
-        .destacados-section { 
-            padding: 60px 20px; 
-            max-width: 1200px; 
-            margin: 0 auto; 
-        }
-
-        .destacados-section h2 { 
-            text-align: center; 
-            margin-bottom: 30px; 
-            font-weight: 800; 
-        }
-
-        .destacados-grid { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
-            gap: 20px; 
-        }
-
-        .destacado-card { 
-            background: var(--card-bg); 
-            padding: 25px; 
-            border-radius: 15px; 
-            border: 1px solid #2a2a2a; 
-            text-align: center; 
-            position: relative; 
-        }
-
-        .badge-destacado { 
-            position: absolute; 
-            top: 15px; 
-            right: 15px; 
-            background: var(--accent-color); 
-            font-size: 0.7rem; 
-            font-weight: 800; 
-            padding: 3px 10px; 
-            border-radius: 50px; 
-        }
-
-        .price-tag { 
-            display: block; 
-            margin-top: 10px; 
-            font-size: 1.4rem; 
-            font-weight: 700; 
-            color: var(--accent-color); 
-        }
-
-        /* ==================== GRID CATÁLOGO ==================== */
-        .grid-catalogo { 
-            display: grid; 
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); 
-            gap: 20px; 
-            padding: 40px 20px; 
-            max-width: 1200px; 
-            margin: 0 auto; 
-        }
-
-        .cuadro { 
-            background: var(--card-bg); 
-            border-radius: 12px; 
-            overflow: hidden; 
-            position: relative; 
-            border: 1px solid #222; 
-            transition: 0.3s; 
-        }
-
-        .cuadro:hover { 
-            transform: translateY(-5px); 
-            border-color: #444; 
-        }
-
-        .precio { 
-            position: absolute; 
-            top: 10px; 
-            left: 10px; 
-            background: rgba(0,0,0,0.85); 
-            padding: 4px 10px; 
-            border-radius: 6px; 
-            font-weight: 700; 
-            z-index: 10; 
-            font-size: 0.85rem; 
-            color: #00ff88; 
-            border: 1px solid #00ff8833; 
-        }
-
-        .imagen { 
-            width: 100%; 
-            height: 200px; 
-            overflow: hidden; 
-            cursor: pointer; 
-        }
-
-        .imagen img { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: cover; 
-            transition: 0.5s; 
-        }
-
-        .cuadro:hover img { 
-            transform: scale(1.1); 
-        }
-
-        .nombre { 
-            padding: 15px; 
-            text-align: center; 
-            min-height: 80px; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-        }
-
-        .nombre h3 { 
-            font-size: 0.85rem; 
-            font-weight: 600; 
-            text-transform: uppercase; 
-            letter-spacing: 0.5px; 
-        }
-
-        /* ==================== FOOTER ==================== */
-        footer { 
-            padding: 40px 20px; 
-            text-align: center; 
-            background: #0e1217; 
-            border-top: 1px solid #222; 
-            margin-top: 50px; 
-        }
-
-        /* ==================== WHATSAPP FLOTANTE ==================== */
         .whatsapp-btn {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            background-color: var(--whatsapp-green);
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            z-index: 2000;
-            transition: 0.3s;
-            animation: pulse-green 2s infinite;
+            position: fixed; bottom: 30px; right: 30px; background: var(--success);
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4); z-index: 2000; transition: var(--transition-smooth); 
+            color: white; font-size: 2.2rem; text-decoration: none;
+        }
+        .whatsapp-btn:hover { transform: scale(1.1) rotate(-10deg); }
+
+        .music-player-btn {
+            position: fixed; bottom: 105px; right: 30px; background: rgba(17, 24, 39, 0.8);
+            border: 1px solid var(--border-glass); width: 45px; height: 45px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; z-index: 2000;
+            cursor: pointer; backdrop-filter: blur(10px); transition: var(--transition-smooth);
+        }
+        .music-player-btn:hover { transform: scale(1.1); border-color: var(--accent-cyan); }
+        .music-player-btn i { color: #fff; font-size: 1.1rem; }
+        .music-player-btn.playing i { color: var(--accent-cyan); animation: spinRecord 4s linear infinite; }
+        @keyframes spinRecord { 100% { transform: rotate(360deg); } }
+        
+        .sound-waves { position: absolute; right: 60px; display: flex; gap: 3px; align-items: flex-end; height: 20px; opacity: 0; transition: 0.3s; }
+        .music-player-btn.playing .sound-waves { opacity: 1; }
+        .wave-bar { width: 4px; background: var(--accent-cyan); border-radius: 2px; animation: soundWave 1.2s infinite ease-in-out; }
+        .wave-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+        .wave-bar:nth-child(2) { height: 20px; animation-delay: 0.2s; }
+        .wave-bar:nth-child(3) { height: 15px; animation-delay: 0.4s; }
+        @keyframes soundWave { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(1); } }
+
+        /* ==================== HERO ==================== */
+        header { 
+            height: 100vh; position: relative; overflow: hidden; width: 100%; max-width: 100%;
+            display: flex; justify-content: center; align-items: center; text-align: center; background-color: #000;
+        }
+        .hero-bg-image {
+            position: absolute; inset: 0; background-image: url('https://images.unsplash.com/photo-1606811841689-23dfddce3e95?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover; background-position: center; z-index: 0; opacity: 0.2; width: 100%;
+        }
+        .hero-overlay {
+            position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,7,18,0.2) 0%, var(--bg-base) 100%); z-index: 1;
+        }
+        .header-content { position: relative; z-index: 3; padding: 0 24px; max-width: 900px; width: 100%; }
+        header h1 { font-size: clamp(2.5rem, 6vw, 5.5rem); font-weight: 800; margin-bottom: 25px; line-height: 1.1; letter-spacing: -1px; }
+        header h1 span { color: var(--accent-cyan); display: block; }
+        header p { color: var(--text-muted); font-size: clamp(0.9rem, 2vw, 1.1rem); margin-bottom: 40px; font-weight: 400; max-width: 600px; margin-inline: auto; line-height: 1.7; }
+        
+        .btn-primary {
+            background: var(--accent-cyan); color: #000; padding: 16px 40px; font-size: 0.95rem;
+            text-decoration: none; border-radius: 50px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; 
+            transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 10px; justify-content: center;
+            box-shadow: 0 10px 20px rgba(0, 242, 254, 0.3); border: none; cursor: pointer;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: var(--shadow-glow); background: #fff; }
+
+        /* ==================== SECCIÓN VIDEO PROCESO ==================== */
+        .video-section { padding: 100px 24px; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center; width: 100%; }
+        
+        .video-container {
+            position: relative; border-radius: 16px; overflow: hidden; width: 100%;
+            border: 1px solid var(--border-glass); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            background: #000; line-height: 0; aspect-ratio: 16 / 9; display: flex; align-items: center;
+            transition: cursor 0.3s ease;
+        }
+        .video-container.idle { cursor: none; }
+        .video-container.idle .custom-controls { opacity: 0 !important; }
+        .video-container video { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+        
+        .custom-controls {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 40px 20px 15px 20px; display: flex; align-items: center; gap: 15px;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .video-container:hover .custom-controls, .video-container:focus-within .custom-controls { opacity: 1; }
+        
+        .control-btn {
+            background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer;
+            transition: var(--transition-smooth); display: flex; align-items: center; justify-content: center; width: 35px; height: 35px;
+        }
+        .control-btn:hover { color: var(--accent-cyan); }
+        .progress-wrapper { flex-grow: 1; display: flex; align-items: center; position: relative; height: 10px; }
+        .progress-bar {
+            -webkit-appearance: none; width: 100%; height: 4px; background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px; outline: none; cursor: pointer;
+        }
+        .progress-bar::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 12px; height: 12px;
+            border-radius: 50%; background: var(--accent-cyan); cursor: pointer;
+        }
+        .time-display { color: #fff; font-size: 0.8rem; font-family: monospace; }
+        
+        .video-info { width: 100%; }
+        .video-info h2 { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 20px; line-height: 1.2; }
+        .video-info h2 span { color: var(--accent-cyan); }
+        .video-info p { color: var(--text-muted); font-size: clamp(0.95rem, 2vw, 1.05rem); margin-bottom: 30px; line-height: 1.7; }
+        
+        .feature-tag {
+            display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 242, 254, 0.05); color: var(--accent-cyan);
+            padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; margin-bottom: 20px; border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+        .check-list { display: flex; flex-direction: column; gap: 15px; }
+        .check-list div { display: flex; align-items: center; gap: 15px; }
+        .check-list i { color: var(--success); font-size: 1.4rem; }
+        .check-list span { font-weight: 500; font-size: 0.95rem; color: #e5e7eb;}
+
+        /* ==================== CATÁLOGO & FILTROS PRO ==================== */
+        #catalogo { padding: 60px 0 120px 0; width: 100%; }
+        .section-title { text-align: center; margin-bottom: 30px; padding: 0 20px; font-size: clamp(2rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -0.5px; }
+        .section-title span { color: var(--accent-cyan); }
+
+        /* Contenedor de Botones de Filtro (Igual a la foto) */
+        .filtros-container {
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 15px;
+            margin-bottom: 50px; padding: 0 24px;
+        }
+        .btn-filtro {
+            background: transparent; color: var(--text-muted); border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 25px; border-radius: 50px; font-size: 0.8rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1.5px; cursor: pointer; transition: all 0.3s ease;
+        }
+        .btn-filtro:hover:not(.activo) { border-color: rgba(255, 255, 255, 0.4); color: #fff; }
+        .btn-filtro.activo {
+            background: var(--accent-cyan); color: #000; border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.5);
         }
 
-        /* ==================== MODAL ==================== */
+        .grid-catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; padding: 0 24px; max-width: 1280px; margin: 0 auto; }
+        
+        .cuadro { 
+            background: rgba(17, 24, 39, 0.4); border-radius: 16px; overflow: hidden; width: 100%;
+            border: 1px solid var(--border-glass); cursor: pointer; position: relative;
+            /* Animación suave para cuando se filtran */
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .cuadro:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.5); border-color: rgba(0, 242, 254, 0.3); }
+        
+        .precio { 
+            position: absolute; top: 15px; right: 15px; background: rgba(3, 7, 18, 0.8); padding: 8px 16px; border-radius: 50px; font-weight: 800; z-index: 10; 
+            font-size: 0.95rem; color: #fff; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(5px);
+        }
+        .categoria-badge {
+            position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 0.7rem; z-index: 10; 
+            text-transform: uppercase; letter-spacing: 1px; color: var(--text-main); backdrop-filter: blur(5px);
+        }
+        .imagen { width: 100%; height: 260px; overflow: hidden; position: relative; background: #000; }
+        .imagen::after {
+            content: '\f06e'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; inset: 0; background: rgba(3, 7, 18, 0.6);
+            display: flex; justify-content: center; align-items: center; font-size: 2.5rem; color: white; opacity: 0; transition: var(--transition-smooth); z-index: 5;
+        }
+        .cuadro:hover .imagen::after { opacity: 1; }
+        .imagen img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; opacity: 0.9; }
+        .cuadro:hover img { transform: scale(1.05); opacity: 1; }
+        .nombre { padding: 25px 20px; text-align: center; border-top: 1px solid var(--border-glass); }
+        .nombre h3 { font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+        .desc-corta { display: none; } 
+
+        /* ==================== MODAL E-COMMERCE ==================== */
         .modal-3d { 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
+            position: fixed; inset: 0; background: rgba(3, 7, 18, 0.95); backdrop-filter: blur(15px);
+            display: flex; justify-content: center; align-items: center; z-index: 3000; padding: 20px; 
+            opacity: 0; visibility: hidden; transition: var(--transition-smooth); overflow-y: auto; 
             width: 100%; 
-            height: 100%; 
-            background: rgba(0,0,0,0.95); 
-            display: none; 
-            justify-content: center; 
-            align-items: center; 
-            z-index: 3000; 
-            padding: 20px; 
         }
-
-        .modal-3d.active { 
-            display: flex; 
+        .modal-3d.active { opacity: 1; visibility: visible; }
+        
+        .modal-ecommerce-content {
+            position: relative; max-width: 1000px; width: 100%; margin: auto;
+            background: var(--bg-base); border: 1px solid var(--border-glass); border-radius: 20px;
+            padding: 40px; transform: scale(0.95) translateY(20px); opacity: 0; 
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 25px 50px -12px rgba(0,0,0,1);
         }
-
-        .modal-3d-content { 
-            position: relative; 
-            max-width: 700px; 
-            width: 100%; 
-            text-align: center; 
+        .modal-3d.active .modal-ecommerce-content { transform: scale(1) translateY(0); opacity: 1; }
+        
+        .modal-close-btn {
+            position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-glass); 
+            width: 40px; height: 40px; border-radius: 50%; color: white; font-size: 1.2rem; cursor: pointer; transition: 0.3s; 
+            display: flex; justify-content: center; align-items: center; z-index: 20;
         }
+        .modal-close-btn:hover { background: #ef4444; border-color: #ef4444; transform: rotate(90deg); }
 
-        .modal-3d-image { 
-            width: 100%; 
-            border-radius: 8px; 
-            max-height: 80vh; 
-            object-fit: contain; 
+        .modal-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; width: 100%; }
+        
+        .modal-gallery-area { display: flex; flex-direction: row; gap: 20px; width: 100%; }
+        .thumbnails { display: flex; flex-direction: column; gap: 15px; width: 80px; flex-shrink: 0; }
+        .thumb-box {
+            width: 100%; height: 80px; border-radius: 8px; overflow: hidden; border: 2px solid transparent; cursor: pointer; opacity: 0.5; transition: 0.3s; background: #111;
         }
-
-        .modal-3d-close { 
-            position: absolute; 
-            top: -40px; 
-            right: 0; 
-            background: none; 
-            border: none; 
-            color: white; 
-            font-size: 1.5rem; 
-            cursor: pointer; 
+        .thumb-box.active, .thumb-box:hover { opacity: 1; border-color: var(--accent-cyan); }
+        .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .zoom-container {
+            flex-grow: 1; height: 450px; border-radius: 12px; overflow: hidden; background: #000; position: relative; width: 100%;
+            cursor: crosshair; border: 1px solid var(--border-glass); touch-action: none; 
         }
+        .zoom-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.1s ease-out; }
 
-        /* ANIMACIONES Y MEDIA QUERIES */
-        @keyframes pulse-green {
-            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        .modal-info-area { display: flex; flex-direction: column; justify-content: center; width: 100%; }
+        .modal-badge { display: inline-block; background: rgba(0, 242, 254, 0.1); color: var(--accent-cyan); padding: 5px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; width: max-content; }
+        .modal-title { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; color: var(--text-main); margin-bottom: 10px; line-height: 1.2; }
+        .modal-price { font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 20px; }
+        .modal-desc { color: var(--text-muted); font-size: clamp(0.9rem, 2vw, 1rem); margin-bottom: 30px; line-height: 1.6; }
+        .modal-features { list-style: none; margin-bottom: 30px; padding-top: 20px; border-top: 1px solid var(--border-glass); }
+        .modal-features li { margin-bottom: 10px; color: #d1d5db; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; }
+        .modal-features li i { color: var(--success); }
+
+        /* ==================== MEGA FOOTER & REDES SOCIALES ELEGANTES ==================== */
+        .mega-footer { background: #050b14; padding: 60px 24px 30px 24px; border-top: 1px solid rgba(255,255,255,0.05); width: 100%; overflow: hidden;}
+        .footer-container { max-width: 1280px; margin: 0 auto; width: 100%; }
+        
+        .footer-search { max-width: 600px; margin: 0 auto 50px auto; position: relative; width: 100%; }
+        .footer-search input { 
+            width: 100%; padding: 15px 20px 15px 50px; border-radius: 50px; border: 1px solid var(--border-glass); 
+            background: rgba(255,255,255,0.03); color: #fff; font-size: 1rem; outline: none; transition: 0.3s;
         }
+        .footer-search input:focus { border-color: var(--accent-cyan); background: rgba(255,255,255,0.08); }
+        .footer-search i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 1.2rem; }
+        
+        .footer-links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; margin-bottom: 50px; text-align: center; width: 100%; }
+        .footer-col h4 { color: #fff; font-size: 0.95rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 12px; }
+        .footer-col ul li a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: 0.3s; }
+        .footer-col ul li a:hover { color: var(--accent-cyan); }
+        
+        .footer-promo-card { 
+            width: 100%; max-width: 800px; margin: 0 auto 50px auto; border-radius: 20px; overflow: hidden; 
+            position: relative; border: 1px solid var(--border-glass);
+        }
+        .footer-promo-card img { width: 100%; height: 250px; object-fit: cover; display: block; opacity: 0.7; transition: 0.5s; }
+        .footer-promo-card:hover img { opacity: 1; transform: scale(1.02); }
+        .footer-promo-badge { position: absolute; top: 20px; right: 20px; background: var(--accent-cyan); color: #000; padding: 5px 15px; border-radius: 5px; font-weight: 800; font-size: 0.8rem; }
+        
+        .footer-social-cta { text-align: center; border-top: 1px solid var(--border-glass); padding-top: 50px; width: 100%; }
+        .footer-social-cta h3 { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 25px; text-transform: uppercase; letter-spacing: 2px;}
+        
+        .social-buttons-container { display: flex; justify-content: center; gap: 15px; margin-bottom: 50px; flex-wrap: wrap; width: 100%; }
+        
+        .btn-social {
+            position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            background: transparent; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.15);
+            padding: 12px 30px; border-radius: 50px; font-weight: 500; text-decoration: none; text-transform: uppercase;
+            letter-spacing: 2px; font-size: 0.85rem; transition: all 0.4s ease;
+            backdrop-filter: blur(5px);
+        }
+        .btn-social i { font-size: 1.2rem; transition: transform 0.4s ease; }
+        .btn-social:hover { background: rgba(255, 255, 255, 0.05); color: #fff; border-color: rgba(255, 255, 255, 0.4); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); }
+        .btn-social:hover i { transform: scale(1.1); color: var(--accent-cyan); }
 
+        .footer-bottom { text-align: center; margin-top: 20px; color: #6b7280; font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px; }
+
+        /* ==================== RESPONSIVE PERFECTO CELULARES ==================== */
+        @media (max-width: 992px) {
+            .video-section { grid-template-columns: 1fr; text-align: center; padding: 60px 24px; }
+            .video-info { order: -1; }
+            .check-list div { justify-content: center; }
+            .modal-grid { grid-template-columns: 1fr; gap: 30px; }
+        }
+        
         @media (max-width: 768px) {
-            header h1 { font-size: 2.2rem; }
-            .navbar-menu { display: none; }
-            header { height: 50vh; }
+            /* Textos y secciones */
+            header h1 { margin-top: 60px; font-size: 2.5rem;}
+            .section-title { margin-bottom: 25px; } /* Ajustado según imagen */
+            
+            /* MENÚ MÓVIL EXACTO A LA FOTO */
+            .hamburger { display: block; z-index: 1001; }
+            .navbar-menu { 
+                position: fixed; top: 0; right: -100%; width: 100%; height: 100vh; 
+                background: rgba(3, 7, 18, 0.98); /* Fondo oscuro muy elegante */
+                backdrop-filter: blur(20px); flex-direction: column; 
+                justify-content: center; align-items: center; transition: var(--transition-smooth);
+            }
+            .navbar-menu.active { right: 0; }
+            .nav-link { 
+                font-size: 2rem; /* Letras grandes como en la foto */
+                margin: 20px 0; 
+                font-weight: 700;
+                letter-spacing: 2px;
+            }
+            
+            /* Filtros Móvil */
+            .filtros-container { gap: 10px; margin-bottom: 30px; }
+            .btn-filtro { padding: 8px 18px; font-size: 0.75rem; }
+
+            /* Catálogo */
+            .grid-catalogo { grid-template-columns: 1fr; gap: 20px; padding: 0 20px; }
+            .imagen { height: 240px; }
+            
+            /* Controles móviles flotantes */
+            .whatsapp-btn { width: 55px; height: 55px; font-size: 1.8rem; bottom: 20px; right: 20px; }
+            .btn-up { bottom: 20px; left: 20px; }
+            .music-player-btn { bottom: 90px; right: 20px; width: 45px; height: 45px; }
+            .custom-controls { opacity: 1; padding: 20px 10px 10px 10px; }
+            
+            /* MODAL CELULAR */
+            .modal-3d { padding: 10px; align-items: flex-start; } 
+            .modal-ecommerce-content { 
+                padding: 25px 15px 20px 15px; 
+                margin-top: 10px; margin-bottom: 20px;
+                width: calc(100% - 20px); 
+            }
+            .modal-close-btn { top: 10px; right: 10px; width: 35px; height: 35px; }
+            
+            .modal-gallery-area { flex-direction: column; width: 100%; }
+            .thumbnails { 
+                flex-direction: row; width: 100%; justify-content: flex-start; 
+                overflow-x: auto; padding-bottom: 5px; scrollbar-width: none;
+                gap: 10px;
+            }
+            .thumbnails::-webkit-scrollbar { display: none; }
+            .thumb-box { width: 70px; height: 70px; flex-shrink: 0; } 
+            .zoom-container { height: 280px; width: 100%; }
+
+            /* Footer Móvil Ajustado */
+            .footer-links-grid { grid-template-columns: 1fr 1fr; text-align: left; gap: 30px; }
+            .footer-promo-card img { height: 180px; }
         }
+
+        @media (max-width: 480px) {
+            .footer-links-grid { grid-template-columns: 1fr; text-align: center; gap: 20px;} 
+            .footer-col h4 { margin-bottom: 10px; }
+            .zoom-container { height: 220px; }
+            .social-buttons-container { gap: 12px; flex-direction: column; padding: 0 20px; }
+            .btn-social { width: 100%; padding: 14px 20px; justify-content: center; }
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
     </style>
 </head>
 <body>
 
-    <nav class="navbar">
+    <div id="preloader">
+        <div class="preloader-content">
+            <i class="fa-solid fa-tooth preloader-icon"></i>
+            <h2 class="preloader-title">Rosas Dent</h2>
+            <button id="btnEnterSite" class="btn-enter">Ingresar al Catálogo</button>
+            <p style="margin-top:15px; color:var(--text-muted); font-size:0.8rem;"><i class="fa-solid fa-headphones"></i> Experiencia con sonido</p>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="https://cdn.pixabay.com/audio/2022/11/22/audio_febc508520.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="scroll-progress"></div>
+
+    <nav class="navbar" id="navbar">
         <div class="navbar-container">
-            <div class="navbar-logo">🦷 LABORATORIO DENTAL</div>
-            <div class="navbar-menu">
-                <a href="#home" class="nav-link">Inicio</a>
-                <a href="#catalogo" class="nav-link">Servicios</a>
-                <a href="#contacto" class="nav-link">Contacto</a>
+            <a href="#" class="navbar-logo"><i class="fa-solid fa-tooth"></i> ROSAS DENT</a>
+            <button class="hamburger" id="hamburger" aria-label="Menú"><i class="fa-solid fa-bars-staggered"></i></button>
+            <div class="navbar-menu" id="navMenu">
+                <a href="#home" class="nav-link active">INICIO</a>
+                <a href="#proceso" class="nav-link">TECNOLOGÍA</a>
+                <a href="#catalogo" class="nav-link">CATÁLOGO</a>
             </div>
         </div>
     </nav>
 
-    <header id="home">
-        <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&q=80')"></div>
-        <div class="slide" style="background-image: url('img/protesis-de-zirconio-sobre-implantes.webp')"></div>
-        <div class="slide" style="background-image: url('img/CORONAS DE IVOCRON.png')"></div>
-        <div class="slide" style="background-image: url('img/CORONAS DE ZIRCONIO.jpg')"></div>
-        <div class="slide" style="background-image: url('img/CORONAS CON HOMBRO CERAMICOE.jpg')"></div>
-        <div class="slide" style="background-image: url('img/corona-de-porcelana.jpg')"></div>
-        
-        <div class="header-content">
-            <h1>Servicios Dentales</h1>
-            <p>Calidad y Precisión en cada Prótesis</p>
-        </div>
-    </header>
+    <main>
+        <header id="home">
+            <div class="hero-bg-image"></div>
+            <div class="hero-overlay"></div>
+            <div class="header-content reveal active">
+                <h1>Alta Estética <span>Digital</span></h1>
+                <p>Potenciamos el prestigio de tu clínica con rehabilitaciones impecables. Diseño CAD/CAM avanzado y el arte sutil de la cerámica dental.</p>
+                <a href="#catalogo" class="btn-primary">Ver Catálogo 2026 <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </header>
 
-    <section class="destacados-section">
-        <h2>Servicios Destacados</h2>
-        <div class="destacados-grid">
-            
-            <div class="destacado-card">
-                <div class="badge-destacado">TOP</div>
-                <h3>Coronas de Zirconio</h3>
-                <span class="price-tag">S/. 400</span>
-            </div>
-            
-            <div class="destacado-card">
-                <div class="badge-destacado">TOP</div>
-                <h3>Prótesis Flexible</h3>
-                <span class="price-tag">S/. 400</span>
-            </div>
-            
-            <div class="destacado-card">
-                <div class="badge-destacado">BEST</div>
-                <h3>Corona de Implante</h3>
-                <span class="price-tag">S/. 200</span>
+        <section class="video-section reveal" id="proceso">
+            <div class="video-container" id="videoContainer">
+                <video id="promoVideo" src="vid/BAD BUNNY - NO ME QUIERO CASAR (Visualizer)  nadie sabe lo que va a pasar mañana.mp4" autoplay loop muted playsinline disablePictureInPicture></video>
+                <div class="custom-controls">
+                    <button class="control-btn" id="playPauseBtn" title="Reproducir/Pausar"><i class="fa-solid fa-pause"></i></button>
+                    <div class="progress-wrapper"><input type="range" id="progressBar" class="progress-bar" min="0" max="100" value="0" step="0.1"></div>
+                    <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+                    <button class="control-btn" id="muteBtn" title="Silenciar/Activar Sonido"><i class="fa-solid fa-volume-xmark"></i></button>
+                    <button class="control-btn" id="fullScreenBtn" title="Pantalla Completa"><i class="fa-solid fa-expand"></i></button>
+                </div>
             </div>
 
-        </div>
-    </section>
+            <div class="video-info">
+                <span class="feature-tag"><i class="fa-solid fa-microchip"></i> TECNOLOGÍA 4.0</span>
+                <h2>Precisión que redefine la <span>Odontología</span></h2>
+                <p>En <strong>Rosas Dent</strong>, fusionamos el escaneado intraoral de alta precisión con el fresado computarizado. Cada pieza es verificada bajo microscopio para asegurar un sellado marginal que previene filtraciones y garantiza la salud gingival del paciente.</p>
+                <div class="check-list">
+                    <div><i class="fa-solid fa-circle-check"></i><span>Diseño anatómico personalizado por software.</span></div>
+                    <div><i class="fa-solid fa-circle-check"></i><span>Materiales con gradiente de color natural.</span></div>
+                </div>
+            </div>
+        </section>
 
-    <div id="catalogo" class="grid-catalogo">
-        
-        <div class="cuadro">
-            <span class="precio">S/. 400</span>
-            <div class="imagen"><img src="img/WhatsApp Image 2026-02-20 at 8.34.52 PM.jpeg" alt="Base Metálica"></div>
-            <div class="nombre"><h3>BASE METALICA CON ACRILICO TRIPLEX</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 400</span>
-            <div class="imagen"><img src="img/protesis-flexibles.jpg" alt="Prótesis Flexible"></div>
-            <div class="nombre"><h3>PROTESIS FLEXIBLE</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 250</span>
-            <div class="imagen"><img src="img/protesis-total-590x350-malla.jpg" alt="Prótesis Total Malla"></div>
-            <div class="nombre"><h3>PROTESIS TOTAL CON MALLA</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 400</span>
-            <div class="imagen"><img src="img/PROTESIS TOTAL .jpeg" alt="Prótesis Total Triplex"></div>
-            <div class="nombre"><h3>PROTESIS TOTAL + TRIPLEX</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 180</span>
-            <div class="imagen"><img src="img/WIPLA.jpeg" alt="Prótesis Wipla"></div>
-            <div class="nombre"><h3>PROTESIS PARCIAL CON WIPLA</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 10</span>
-            <div class="imagen"><img src="img/CUBETA.jpg" alt="Cubeta Individual"></div>
-            <div class="nombre"><h3>CUBETA INDIVIDUAL</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 100</span>
-            <div class="imagen"><img src="img/MANTENEDOR DE ESPACIO.jpg" alt="Mantenedor de Espacio"></div>
-            <div class="nombre"><h3>MANTENEDOR DE ESPACIO</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 400</span>
-            <div class="imagen"><img src="img/CORONAS DE ZIRCONIO.jpg" alt="Coronas Zirconio"></div>
-            <div class="nombre"><h3>CORONAS DE ZIRCONIO</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 200</span>
-            <div class="imagen"><img src="img/implantes-con-coronas-1.jpg" alt="Corona de Implante"></div>
-            <div class="nombre"><h3>CORONA DE IMPLANTE</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 50</span>
-            <div class="imagen"><img src="img/CORONAS PROVISIONALES DE ACRÍLICO DE TERMO CURABLE.webp" alt="Coronas Provisionales"></div>
-            <div class="nombre"><h3>CORONAS PROVISIONALES TERMO CURABLE</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 30</span>
-            <div class="imagen"><img src="img/CORONAS PROVISIONALES ACRÍLICO AUTOCURABLE33.jpg" alt="Provisionales Autocurables"></div>
-            <div class="nombre"><h3>CORONAS PROVISIONALES AUTOCURABLE</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 250</span>
-            <div class="imagen"><img src="img/ORTODONCIA JAIRACK.jpeg" alt="Ortodoncia Jairack"></div>
-            <div class="nombre"><h3>ORTODONCIA JAIRACK</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 150</span>
-            <div class="imagen"><img src="img/CORONAS CON HOMBRO CERAMICOE.jpg" alt="Hombro Cerámico"></div>
-            <div class="nombre"><h3>CORONAS CON HOMBRO CERAMICO</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 300</span>
-            <div class="imagen"><img src="img/ataches.png" alt="Ataches"></div>
-            <div class="nombre"><h3>ATACHES</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 50</span>
-            <div class="imagen"><img src="img/perno-dental.png" alt="Pernos Acrílico"></div>
-            <div class="nombre"><h3>PERNOS DIRECTOS DE ACRÍLICO</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 150</span>
-            <div class="imagen"><img src="img/alaia-clinica-dental-Tipos-de-férulas-dentales.jpg" alt="Férula Acrílico"></div>
-            <div class="nombre"><h3>FERULA DE ACRÍLICO</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 50</span>
-            <div class="imagen"><img src="img/FERULA DE ACETATO EN BACKU.jpg" alt="Férula Acetato"></div>
-            <div class="nombre"><h3>FERULA DE ACETATO EN BACKUN</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 90</span>
-            <div class="imagen"><img src="img/CORONAS DE IVOCRON.png" alt="Ivocron"></div>
-            <div class="nombre"><h3>CORONAS DE IVOCRON</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 130</span>
-            <div class="imagen"><img src="img/CORONAS PORCELANA EN VENEER.jpg" alt="Porcelana Veneer"></div>
-            <div class="nombre"><h3>CORONAS PORCELANA EN VENEER</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 80</span>
-            <div class="imagen"><img src="img/JACKETS DE IVOCRON.png" alt="Jackets Ivocron"></div>
-            <div class="nombre"><h3>JACKETS DE IVOCRON</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 110</span>
-            <div class="imagen"><img src="img/corona-de-porcelana.jpg" alt="Porcelana"></div>
-            <div class="nombre"><h3>CORONAS DE PORCELANA</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 60</span>
-            <div class="imagen"><img src="img/CORONAS DE METAL.jpg" alt="Metal"></div>
-            <div class="nombre"><h3>CORONAS DE METAL</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 350</span>
-            <div class="imagen"><img src="img/INCRUSTACIONES DE ZIRCONIO.jpg" alt="Zirconio"></div>
-            <div class="nombre"><h3>INCRUSTACIONES DE ZIRCONIO</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 300</span>
-            <div class="imagen"><img src="img/protesis-de-zirconio-sobre-implantes.webp" alt="Implante Zirconio"></div>
-            <div class="nombre"><h3>PROTESIS DE ZIRCONIO SOBRE IMPLANTE</h3></div>
-        </div>
-        
-        <div class="cuadro">
-            <span class="precio">S/. 150</span>
-            <div class="imagen"><img src="img/plata de hawley.png" alt="Placa Miorelajante"></div>
-            <div class="nombre"><h3>PLACA DE CONTENCION HAWLEY</h3></div>
-        </div>
+        <section id="catalogo">
+            <h2 class="section-title">Nuestro <span>Catálogo</span></h2>
 
-    </div>
+            <div class="filtros-container reveal">
+                <button class="btn-filtro activo" data-filter="todos">Todos</button>
+                <button class="btn-filtro" data-filter="fija">Prótesis Fija</button>
+                <button class="btn-filtro" data-filter="removible">Removible</button>
+                <button class="btn-filtro" data-filter="ortodoncia">Ortodoncia</button>
+            </div>
 
-    <footer id="contacto">
-        <p>Laboratorio Dental — Excelencia y Garantía</p>
-        <p><small>Contáctanos para presupuestos personalizados</small></p>
+            <div class="grid-catalogo reveal" id="catalogoGrid">
+                
+                <article class="cuadro item-catalogo" data-categoria="removible">
+                    <span class="categoria-badge">Removible</span><span class="precio">S/ 400</span>
+                    <figure class="imagen"><img src="img/base metalica.jpg" alt="Base Metálica Triplex" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Base+Metálica'"></figure>
+                    <div class="nombre"><h3>Base Metálica Triplex</h3><p class="desc-corta">Aleación de cromo cobalto diseñada digitalmente para máxima retención y ajuste perfecto en boca.</p></div>
+                </article>
+                
+                <article class="cuadro item-catalogo" data-categoria="removible">
+                    <span class="categoria-badge">Removible</span><span class="precio">S/ 400</span>
+                    <figure class="imagen"><img src="img/protesis-flexibles.jpg" alt="Prótesis Flexible" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Flexible'"></figure>
+                    <div class="nombre"><h3>Prótesis Flexible</h3><p class="desc-corta">Material de poliamida inyectada, libre de ganchos metálicos para una estética superior y confort del paciente.</p></div>
+                </article>
+
+                <article class="cuadro item-catalogo" data-categoria="removible">
+                    <span class="categoria-badge">Removible</span><span class="precio">S/ 250</span>
+                    <figure class="imagen"><img src="img/protesis-total-590x350-malla.jpg" alt="Prótesis Malla" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Total+Malla'"></figure>
+                    <div class="nombre"><h3>Prótesis Total con Malla</h3><p class="desc-corta">Acrílico de alto impacto reforzado con malla dorada interna para evitar fracturas bajo carga masticatoria pesada.</p></div>
+                </article>
+
+                <article class="cuadro item-catalogo" data-categoria="fija">
+                    <span class="categoria-badge">Fija</span><span class="precio">S/ 400</span>
+                    <figure class="imagen"><img src="img/CORONAS DE ZIRCONIO.jpg" alt="Coronas de Zirconio" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Zirconio'"></figure>
+                    <div class="nombre"><h3>Coronas de Zirconio</h3><p class="desc-corta">Zirconio monolítico de alta translucidez fresado en 5 ejes. La perfecta combinación entre resistencia y biomimetismo.</p></div>
+                </article>
+
+                <article class="cuadro item-catalogo" data-categoria="fija">
+                    <span class="categoria-badge">Fija</span><span class="precio">S/ 150</span>
+                    <figure class="imagen"><img src="img/coronasss.png" alt="Hombro Cerámico" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Hombro+Cerámico'"></figure>
+                    <div class="nombre"><h3>Coronas Hombro Cerámico</h3><p class="desc-corta">Estructura metal-cerámica con margen vestibular libre de metal para evitar líneas oscuras en la encía.</p></div>
+                </article>
+
+                <article class="cuadro item-catalogo" data-categoria="fija">
+                    <span class="categoria-badge">Fija</span><span class="precio">S/ 110</span>
+                    <figure class="imagen"><img src="img/corona-de-porcelana.jpg" alt="Coronas Porcelana" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Porcelana'"></figure>
+                    <div class="nombre"><h3>Coronas de Porcelana</h3><p class="desc-corta">Clásica y confiable corona metal-cerámica (PFM) con estratificación artística para caracterización natural.</p></div>
+                </article>
+
+                <article class="cuadro item-catalogo" data-categoria="ortodoncia">
+                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/ 250</span>
+                    <figure class="imagen"><img src="img/ORTODONCIA JAIRACK.jpeg" alt="Ortodoncia Jairack" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Ortodoncia'"></figure>
+                    <div class="nombre"><h3>Ortodoncia Jairack</h3><p class="desc-corta">Aparatología ortodóntica confeccionada a medida con soldadura láser para máxima precisión de fuerzas.</p></div>
+                </article>
+
+
+                <article class="cuadro item-catalogo" data-categoria="ortodoncia">
+                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/ 250</span>
+                    <figure class="imagen"><img src="img/ORTODONCIA JAIRACK.jpeg" alt="Ortodoncia Jairack" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Ortodoncia'"></figure>
+                    <div class="nombre"><h3>Ortodoncia Jairack</h3><p class="desc-corta">Aparatología ortodóntica confeccionada a medida con soldadura láser para máxima precisión de fuerzas.</p></div>
+                </article>
+
+                <article class="cuadro item-catalogo" data-categoria="ortodoncia">
+                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/ 250</span>
+                    <figure class="imagen"><img src="img/ORTODONCIA JAIRACK.jpeg" alt="Ortodoncia Jairack" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/4facfe?text=Ortodoncia'"></figure>
+                    <div class="nombre"><h3>Ortodoncia Jairack</h3><p class="desc-corta">Aparatología ortodóntica confeccionada a medida con soldadura láser para máxima precisión de fuerzas.</p></div>
+                </article>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="mega-footer">
+        <div class="footer-container">
+            
+           
+            <div class="footer-promo-card">
+                <img src="https://images.unsplash.com/photo-1606811841689-23dfddce3e95?q=80&w=1000&auto=format&fit=crop" alt="Laboratorio Digital">
+                <span class="footer-promo-badge">Laboratorio 4.0</span>
+            </div>
+
+            <div class="footer-social-cta">
+                <h3>Síguenos</h3>
+                
+                <div class="social-buttons-container">
+                    <a href="https://facebook.com/" class="btn-social" target="_blank">
+                        <i class="fa-brands fa-facebook-f"></i> Facebook
+                    </a>
+                    <a href="https://instagram.com/" class="btn-social" target="_blank">
+                        <i class="fa-brands fa-instagram"></i> Instagram
+                    </a>
+                    <a href="https://tiktok.com/" class="btn-social" target="_blank">
+                        <i class="fa-brands fa-tiktok"></i> TikTok
+                    </a>
+                </div>
+
+                <div class="footer-bottom">
+                    <p>&copy; <span id="year"></span> Rosas Dent. Todos los derechos reservados.</p>
+                </div>
+            </div>
+
+        </div>
     </footer>
 
-    <div class="modal-3d" id="modal3D">
-        <div class="modal-3d-content">
-            <button class="modal-3d-close" id="closeModal">✕</button>
-            <img class="modal-3d-image" id="modal3DImage" src="" alt="Zoom">
-            <div id="modal3DInfo" style="margin-top:15px; font-weight:700; color:var(--accent-color);"></div>
+    <div class="modal-3d" id="modal3D" aria-hidden="true" role="dialog">
+        <div class="modal-ecommerce-content">
+            <button class="modal-close-btn" id="closeModal" aria-label="Cerrar ventana"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-grid">
+                
+                <div class="modal-gallery-area">
+                    <div class="thumbnails" id="thumbnailContainer">
+                        <div class="thumb-box active"><img class="thumb-img-source" src="" alt="Vista 1"></div>
+                        <div class="thumb-box"><img class="thumb-img-source" src="" alt="Vista 2" style="filter: brightness(0.7);"></div>
+                        <div class="thumb-box"><img class="thumb-img-source" src="" alt="Vista 3" style="filter: contrast(1.3);"></div>
+                    </div>
+                    <div class="zoom-container" id="zoomContainer">
+                        <img id="modalMainImage" src="" alt="Vista detallada">
+                    </div>
+                </div>
+
+                <div class="modal-info-area">
+                    <span class="modal-badge" id="modalCategory">Categoría</span>
+                    <h2 class="modal-title" id="modalTitle">Producto</h2>
+                    <div class="modal-price" id="modalPrice">S/ 0.00</div>
+                    <p class="modal-desc" id="modalDesc">Descripción</p>
+                    <ul class="modal-features">
+                        <li><i class="fa-solid fa-circle-check"></i> Toque o pase el cursor para lupa de detalle.</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Tecnología CAD/CAM de precisión.</li>
+                        <li><i class="fa-solid fa-circle-check"></i> Calidad premium garantizada.</li>
+                    </ul>
+                    <a href="#" id="modalWhatsAppBtn" class="btn-primary" target="_blank" style="text-align: center; justify-content: center; width: 100%;">
+                        <i class="fab fa-whatsapp" style="font-size: 1.2rem;"></i> Solicitar Trabajo
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 
-    <a href="https://wa.me/51924833466?text=Hola,%20deseo%20información%20sobre%20sus%20servicios%20dentales" class="whatsapp-btn" target="_blank">
-        <svg style="width:32px; height:32px; fill:white;" viewBox="0 0 448 512">
-            <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-5.5-2.8-23.2-8.5-44.2-27.1-16.4-14.6-27.4-32.7-30.6-38.2-3.2-5.6-.3-8.6 2.4-11.3 2.5-2.4 5.5-6.5 8.3-9.7 2.8-3.3 3.7-5.6 5.5-9.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 13.2 5.8 23.5 9.2 31.5 11.8 13.3 4.2 25.4 3.6 35 2.2 10.7-1.5 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
-        </svg>
-    </a>
+    <a href="#home" class="btn-up" id="btnUp" aria-label="Volver arriba"><i class="fa-solid fa-arrow-up"></i></a>
+    <a href="https://wa.me/51924833466" class="whatsapp-btn" target="_blank" title="WhatsApp" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i></a>
+    <div class="music-player-btn" id="musicToggleBtn" title="Música de Fondo">
+        <div class="sound-waves"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+        <i class="fa-solid fa-compact-disc"></i>
+    </div>
 
     <script>
-        // Lógica del Slider
-        const slides = document.querySelectorAll('.slide');
-        let currentSlide = 0;
+        window.onbeforeunload = function () { window.scrollTo(0, 0); }
 
-        function nextSlide() {
-            slides[currentSlide].classList.remove('active');
-            currentSlide = (currentSlide + 1) % slides.length;
-            slides[currentSlide].classList.add('active');
-        }
+        document.addEventListener('DOMContentLoaded', () => {
+            window.scrollTo(0, 0); 
 
-        setInterval(nextSlide, 3000);
+            /* =========================================
+               PRELOADER Y MÚSICA DE FONDO
+               ========================================= */
+            const preloader = document.getElementById('preloader');
+            const btnEnterSite = document.getElementById('btnEnterSite');
+            const bgMusic = document.getElementById('bgMusic');
+            const musicToggleBtn = document.getElementById('musicToggleBtn');
+            const video = document.getElementById('promoVideo');
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const videoContainer = document.getElementById('videoContainer');
+            
+            let isMusicPlaying = false;
+            let wasMusicPlayingBeforeVideo = false; 
+            let wasMusicPlayingBeforeHide = false;
+            let wasVideoPlayingBeforeHide = false;
 
-        // Lógica del Modal (Zoom de Imágenes)
-        document.addEventListener('DOMContentLoaded', function(){
-            const modal = document.getElementById('modal3D');
-            const modalImage = document.getElementById('modal3DImage');
-            const modalInfo = document.getElementById('modal3DInfo');
-            const closeBtn = document.getElementById('closeModal');
+            document.body.style.overflow = 'hidden';
 
-            // Asignar evento click a cada imagen del catálogo
-            document.querySelectorAll('.imagen img').forEach(img => {
-                img.addEventListener('click', function(){
-                    const cuadro = this.closest('.cuadro');
-                    modalImage.src = this.src;
-                    modalInfo.textContent = cuadro.querySelector('.nombre h3').textContent + ' — ' + cuadro.querySelector('.precio').textContent;
-                    modal.classList.add('active');
-                    document.body.style.overflow = 'hidden'; // Oculta el scroll del fondo
+            btnEnterSite.addEventListener('click', () => {
+                window.scrollTo(0, 0); 
+                preloader.classList.add('hidden');
+                
+                document.body.style.overflow = ''; 
+                
+                bgMusic.volume = 0.4; 
+                bgMusic.play().then(() => {
+                    isMusicPlaying = true;
+                    musicToggleBtn.classList.add('playing');
+                }).catch(e => console.log("Música auto-play bloqueada."));
+            });
+
+            musicToggleBtn.addEventListener('click', () => {
+                if (isMusicPlaying) { bgMusic.pause(); musicToggleBtn.classList.remove('playing'); isMusicPlaying = false; } 
+                else { bgMusic.play(); musicToggleBtn.classList.add('playing'); isMusicPlaying = true; }
+            });
+
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) {
+                    if (isMusicPlaying) { wasMusicPlayingBeforeHide = true; bgMusic.pause(); musicToggleBtn.classList.remove('playing'); isMusicPlaying = false; } 
+                    else { wasMusicPlayingBeforeHide = false; }
+                    if (video && !video.paused) { wasVideoPlayingBeforeHide = true; video.pause(); if(playPauseBtn) playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; } 
+                    else { wasVideoPlayingBeforeHide = false; }
+                } else {
+                    if (wasMusicPlayingBeforeHide) { bgMusic.play().catch(e=>console.log(e)); musicToggleBtn.classList.add('playing'); isMusicPlaying = true; }
+                    if (wasVideoPlayingBeforeHide && video) { video.play().catch(e=>console.log(e)); if(playPauseBtn) playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; }
+                }
+            });
+
+            /* =========================================
+               REPRODUCTOR VIDEO PRO 
+               ========================================= */
+            const progressBar = document.getElementById('progressBar');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const muteBtn = document.getElementById('muteBtn');
+            const fullScreenBtn = document.getElementById('fullScreenBtn');
+            let idleTimeout; 
+
+            if(video) {
+                function formatTime(seconds) {
+                    let min = Math.floor(seconds / 60); let sec = Math.floor(seconds % 60);
+                    return min + ':' + (sec < 10 ? '0' : '') + sec;
+                }
+                function togglePlay() {
+                    if (video.paused) { video.play(); playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; } 
+                    else { video.pause(); playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>'; }
+                }
+                
+                playPauseBtn.addEventListener('click', togglePlay);
+                video.addEventListener('click', togglePlay); 
+
+                videoContainer.addEventListener('mousemove', () => {
+                    videoContainer.classList.remove('idle');
+                    clearTimeout(idleTimeout);
+                    idleTimeout = setTimeout(() => { if(!video.paused) videoContainer.classList.add('idle'); }, 2500);
+                });
+
+                videoContainer.addEventListener('mouseleave', () => {
+                    videoContainer.classList.remove('idle');
+                    clearTimeout(idleTimeout);
+                    if (video.paused) { video.play(); playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>'; }
+                });
+
+                muteBtn.addEventListener('click', () => {
+                    video.muted = !video.muted;
+                    muteBtn.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+                    muteBtn.style.color = !video.muted ? 'var(--accent-cyan)' : '#fff';
+                    if(!video.muted) {
+                        if(isMusicPlaying) { wasMusicPlayingBeforeVideo = true; bgMusic.pause(); musicToggleBtn.classList.remove('playing'); isMusicPlaying = false; } 
+                        else { wasMusicPlayingBeforeVideo = false; }
+                    } else {
+                        if(wasMusicPlayingBeforeVideo && !isMusicPlaying) { bgMusic.play(); musicToggleBtn.classList.add('playing'); isMusicPlaying = true; }
+                    }
+                });
+
+                video.addEventListener('timeupdate', () => {
+                    if(!isNaN(video.duration)) {
+                        const percent = (video.currentTime / video.duration) * 100;
+                        progressBar.value = percent;
+                        progressBar.style.background = `linear-gradient(to right, var(--accent-cyan) ${percent}%, rgba(255,255,255,0.2) ${percent}%)`;
+                        timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+                    }
+                });
+                video.addEventListener('loadedmetadata', () => { timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`; });
+                progressBar.addEventListener('input', (e) => { video.currentTime = (e.target.value / 100) * video.duration; });
+
+                fullScreenBtn.addEventListener('click', () => {
+                    if (!document.fullscreenElement) {
+                        if (videoContainer.requestFullscreen) videoContainer.requestFullscreen();
+                        else if (videoContainer.webkitRequestFullscreen) videoContainer.webkitRequestFullscreen();
+                    } else {
+                        if (document.exitFullscreen) document.exitFullscreen();
+                        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    }
+                });
+
+                const videoObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if(!entry.isIntersecting && !video.paused) {
+                            video.pause(); playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                            if(!video.muted && wasMusicPlayingBeforeVideo && !isMusicPlaying) {
+                                bgMusic.play(); musicToggleBtn.classList.add('playing'); isMusicPlaying = true;
+                            }
+                        } else if (entry.isIntersecting && video.paused) {
+                            video.play(); playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                            if(!video.muted && isMusicPlaying) {
+                                wasMusicPlayingBeforeVideo = true; bgMusic.pause(); musicToggleBtn.classList.remove('playing'); isMusicPlaying = false;
+                            }
+                        }
+                    });
+                }, { threshold: 0.3 }); 
+                videoObserver.observe(videoContainer);
+            }
+
+            /* =========================================
+               LÓGICA DE FILTROS DEL CATÁLOGO (MODO PRO)
+               ========================================= */
+            const botonesFiltro = document.querySelectorAll('.btn-filtro');
+            const itemsCatalogo = document.querySelectorAll('.item-catalogo');
+
+            botonesFiltro.forEach(boton => {
+                boton.addEventListener('click', () => {
+                    // Quitar clase activa de todos y ponerla al clickeado
+                    botonesFiltro.forEach(b => b.classList.remove('activo'));
+                    boton.classList.add('activo');
+
+                    const filtro = boton.getAttribute('data-filter');
+
+                    // Filtrado con animación suave
+                    itemsCatalogo.forEach(item => {
+                        item.style.opacity = '0';
+                        item.style.transform = 'scale(0.8)';
+
+                        setTimeout(() => {
+                            if (filtro === 'todos' || item.getAttribute('data-categoria') === filtro) {
+                                item.style.display = 'block';
+                                // Pequeño delay para que la transición de CSS aplique
+                                setTimeout(() => {
+                                    item.style.opacity = '1';
+                                    item.style.transform = 'scale(1) translateY(0)';
+                                }, 50);
+                            } else {
+                                item.style.display = 'none';
+                            }
+                        }, 300); // Esperar que termine la opacidad antes de ocultar
+                    });
                 });
             });
 
-            // Función para cerrar el modal
-            const close = () => { 
-                modal.classList.remove('active'); 
-                document.body.style.overflow = 'auto'; // Restaura el scroll 
-            };
+            /* =========================================
+               EFECTO LUPA (MOUSE Y CELULAR)
+               ========================================= */
+            const modal = document.getElementById('modal3D');
+            const mainImage = document.getElementById('modalMainImage');
+            const zoomContainer = document.getElementById('zoomContainer');
             
-            closeBtn.addEventListener('click', close);
-            
-            // Cerrar modal al hacer click fuera de la imagen
-            modal.addEventListener('click', (e) => { 
-                if(e.target === modal) close(); 
+            function applyZoom(clientX, clientY) {
+                const { left, top, width, height } = zoomContainer.getBoundingClientRect();
+                let x = ((clientX - left) / width) * 100;
+                let y = ((clientY - top) / height) * 100;
+                x = Math.max(0, Math.min(100, x)); y = Math.max(0, Math.min(100, y));
+                mainImage.style.transformOrigin = `${x}% ${y}%`; mainImage.style.transform = 'scale(2.5)';
+            }
+
+            zoomContainer.addEventListener('mousemove', (e) => applyZoom(e.clientX, e.clientY));
+            zoomContainer.addEventListener('mouseleave', () => { mainImage.style.transformOrigin = 'center center'; mainImage.style.transform = 'scale(1)'; });
+            zoomContainer.addEventListener('touchmove', (e) => { e.preventDefault(); applyZoom(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
+            zoomContainer.addEventListener('touchend', () => { mainImage.style.transformOrigin = 'center center'; mainImage.style.transform = 'scale(1)'; });
+
+            /* =========================================
+               LÓGICA DEL MODAL E-COMMERCE
+               ========================================= */
+            const thumbSources = document.querySelectorAll('.thumb-img-source');
+            const thumbBoxes = document.querySelectorAll('.thumb-box');
+            const mTitle = document.getElementById('modalTitle'), mPrice = document.getElementById('modalPrice'), mDesc = document.getElementById('modalDesc'), mCat = document.getElementById('modalCategory'), mWspBtn = document.getElementById('modalWhatsAppBtn');
+
+            thumbBoxes.forEach(box => {
+                box.addEventListener('click', function() {
+                    thumbBoxes.forEach(b => b.classList.remove('active')); this.classList.add('active'); mainImage.src = this.querySelector('img').src;
+                });
             });
+
+            document.querySelectorAll('.cuadro').forEach(cuadro => {
+                cuadro.addEventListener('click', function() {
+                    const imgPath = this.querySelector('img').src;
+                    const nombre = this.querySelector('h3').textContent;
+                    const precio = this.querySelector('.precio').textContent;
+                    const desc = this.querySelector('.desc-corta').textContent;
+                    const cat = this.querySelector('.categoria-badge').textContent;
+
+                    mainImage.src = imgPath; mTitle.textContent = nombre; mPrice.textContent = precio; mDesc.textContent = desc; mCat.textContent = cat;
+                    thumbSources.forEach(thumb => thumb.src = imgPath);
+                    thumbBoxes.forEach(b => b.classList.remove('active')); thumbBoxes[0].classList.add('active');
+
+                    const mensaje = encodeURIComponent(`Hola Rosas Dent, vengo del catálogo web y deseo solicitar: *${nombre}* (${precio}).`);
+                    mWspBtn.href = `https://wa.me/51924833466?text=${mensaje}`;
+
+                    modal.classList.add('active'); 
+                    document.body.style.overflow = 'hidden'; 
+                });
+            });
+
+            const closeModalBtn = document.getElementById('closeModal');
+            const closeModalFunc = () => { 
+                if(modal) { 
+                    modal.classList.remove('active'); 
+                    document.body.style.overflow = ''; 
+                    mainImage.style.transform = 'scale(1)'; 
+                }
+            };
+            if(closeModalBtn) closeModalBtn.addEventListener('click', (e) => { e.stopPropagation(); closeModalFunc(); });
+            if(modal) modal.addEventListener('click', (e) => { if(e.target === modal) closeModalFunc(); });
+
+            /* =========================================
+               SCROLL Y MENÚ RESPONSIVO EXACTO A LA IMAGEN
+               ========================================= */
+            const scrollProgress = document.getElementById("scroll-progress");
+            const navbar = document.getElementById('navbar');
+            const btnUp = document.getElementById('btnUp');
+            const sections = document.querySelectorAll("section, header");
+            const navLinks = document.querySelectorAll(".navbar-menu .nav-link");
+
+            // Scroll compensation for sticky header
+            const headerOffset = 80;
+
+            window.addEventListener('scroll', () => {
+                const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                scrollProgress.style.width = (winScroll / height) * 100 + "%";
+
+                if(winScroll > 50) { navbar.classList.add('scrolled'); btnUp.classList.add('show'); } 
+                else { navbar.classList.remove('scrolled'); btnUp.classList.remove('show'); }
+
+                let current = "";
+                sections.forEach((section) => { if (winScroll >= section.offsetTop - 200) current = section.getAttribute("id"); });
+                navLinks.forEach((link) => {
+                    link.classList.remove("active");
+                    if (current && link.getAttribute("href").includes(current)) link.classList.add("active");
+                });
+            }, { passive: true });
+
+            // Smooth scroll adjustment for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    const targetId = this.getAttribute('href');
+                    if(targetId === '#') return;
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        e.preventDefault();
+                        const elementPosition = targetElement.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+                        window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+                    }
+                });
+            });
+
+            const hamburger = document.getElementById('hamburger');
+            const navMenu = document.getElementById('navMenu');
+            if(hamburger && navMenu) {
+                hamburger.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                    const isActive = navMenu.classList.contains('active');
+                    hamburger.innerHTML = isActive ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars-staggered"></i>';
+                });
+                navLinks.forEach(link => { 
+                    link.addEventListener('click', () => { 
+                        navMenu.classList.remove('active'); 
+                        hamburger.innerHTML = '<i class="fa-solid fa-bars-staggered"></i>'; 
+                    }); 
+                });
+            }
+
+            /* ANIMACIÓN REVEAL AL HACER SCROLL */
+            const revealElements = document.querySelectorAll('.reveal');
+            if('IntersectionObserver' in window) {
+                const revealObserver = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); revealObserver.unobserve(entry.target); } });
+                }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+                revealElements.forEach(el => revealObserver.observe(el));
+            } else { revealElements.forEach(el => el.classList.add('active')); }
+
+            const yearSpan = document.getElementById('year');
+            if(yearSpan) yearSpan.textContent = new Date().getFullYear();
         });
     </script>
 </body>
