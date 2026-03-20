@@ -180,13 +180,14 @@
         .video-container {
             position: relative; border-radius: 16px; overflow: hidden; width: 100%;
             border: 1px solid var(--border-glass); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-            background: #000; line-height: 0; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+            background: #050b14 url('imagen/Tecnico-Dental.jpg') center/cover no-repeat; /* Imagen de fondo temporal para evitar cuadro negro */
+            line-height: 0; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
             transition: all 0.4s ease;
             cursor: pointer;
         }
         
         .video-container.is-playing {
-            border-color: rgba(0, 242, 254, 0.4);
+            border-color: rgba(0, 242, 254, 0.4); background: #000;
             box-shadow: 0 0 35px rgba(0, 242, 254, 0.15), 0 20px 40px rgba(0,0,0,0.6);
             animation: breatheGlow 4s infinite alternate ease-in-out;
         }
@@ -197,7 +198,7 @@
 
         .video-container.idle { cursor: none; }
         .video-container.idle .custom-controls { opacity: 0 !important; }
-        .video-container video { width: 100%; height: 100%; object-fit: cover; }
+        .video-container video { width: 100%; height: 100%; object-fit: cover; background: #000; }
         
         .center-play-btn {
             position: absolute; z-index: 5; font-size: 4.5rem; color: rgba(255, 255, 255, 0.8);
@@ -257,45 +258,20 @@
 
         /* ==================== BUSCADOR ==================== */
         .buscador-container {
-            max-width: 600px;
-            width: 100%;
-            margin: 0 auto 50px auto;
-            padding: 0 24px;
-            position: relative;
-            display: flex;
-            align-items: center;
+            max-width: 600px; width: 100%; margin: 0 auto 50px auto; padding: 0 24px;
+            position: relative; display: flex; align-items: center;
         }
         .buscador-container i {
-            position: absolute;
-            left: 45px;
-            color: var(--text-muted);
-            font-size: 1.2rem;
-            transition: var(--transition-smooth);
+            position: absolute; left: 45px; color: var(--text-muted); font-size: 1.2rem; transition: var(--transition-smooth);
         }
         #buscadorCatalogo {
-            width: 100%;
-            padding: 16px 20px 16px 55px;
-            border-radius: 50px;
-            background: rgba(17, 24, 39, 0.4);
-            border: 1px solid var(--border-glass);
-            color: var(--text-main);
-            font-size: 1rem;
-            font-family: inherit;
-            outline: none;
-            transition: var(--transition-smooth);
+            width: 100%; padding: 16px 20px 16px 55px; border-radius: 50px;
+            background: rgba(17, 24, 39, 0.4); border: 1px solid var(--border-glass);
+            color: var(--text-main); font-size: 1rem; font-family: inherit; outline: none; transition: var(--transition-smooth);
         }
-        #buscadorCatalogo::placeholder {
-            color: var(--text-muted);
-        }
-        #buscadorCatalogo:focus {
-            border-color: var(--accent-cyan);
-            box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
-            background: rgba(17, 24, 39, 0.8);
-        }
-        #buscadorCatalogo:focus + i, 
-        .buscador-container:focus-within i {
-            color: var(--accent-cyan);
-        }
+        #buscadorCatalogo::placeholder { color: var(--text-muted); }
+        #buscadorCatalogo:focus { border-color: var(--accent-cyan); box-shadow: 0 0 20px rgba(0, 242, 254, 0.2); background: rgba(17, 24, 39, 0.8); }
+        #buscadorCatalogo:focus + i, .buscador-container:focus-within i { color: var(--accent-cyan); }
 
         .grid-catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; padding: 0 24px; max-width: 1280px; margin: 0 auto; width: 100%; }
         
@@ -316,22 +292,11 @@
         }
 
         .imagen { 
-            width: 100%; 
-            height: 260px; 
-            overflow: hidden; 
-            position: relative; 
-            background: #050b14;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            width: 100%; height: 260px; overflow: hidden; position: relative; background: #050b14;
+            display: flex; justify-content: center; align-items: center;
         }
         .imagen img { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: contain;
-            padding: 10px;
-            transition: transform 0.5s ease; 
-            opacity: 1; 
+            width: 100%; height: 100%; object-fit: contain; padding: 10px; transition: transform 0.5s ease; opacity: 1; 
         }
         
         .imagen::after {
@@ -358,7 +323,7 @@
             background: var(--bg-base); border: 1px solid var(--border-glass); border-radius: 20px;
             padding: 40px; transform: scale(0.95) translateY(20px); opacity: 0; 
             transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 25px 50px -12px rgba(0,0,0,1);
-            max-height: 90vh; overflow-y: auto; /* IMPORTANTE PARA MÓVILES */
+            max-height: 90vh; overflow-y: auto; 
         }
         .modal-3d.active .modal-ecommerce-content { transform: scale(1) translateY(0); opacity: 1; }
         
@@ -522,7 +487,7 @@
             <div class="video-container" id="videoContainer" title="Haz clic para pausar/reproducir">
                 <i class="fa-solid fa-play center-play-btn" id="centerPlayBtn"></i>
                 
-                <video id="promoVideo" src="vid/WhatsApp Video 2026-03-19 at 5.51.39 PM.mp4" loop muted playsinline disablePictureInPicture></video>
+                <video id="promoVideo" src="vid/WhatsApp Video 2026-03-19 at 5.51.39 PM.mp4" poster="https://i.pinimg.com/originals/d7/b6/99/d7b699b8e5323b9568f10e0213b7055c.jpg" loop muted playsinline disablePictureInPicture></video>
                 
                 <div class="custom-controls">
                     <button class="control-btn" id="playPauseBtn" title="Reproducir/Pausar"><i class="fa-solid fa-play"></i></button>
@@ -552,153 +517,153 @@
                 <input type="text" id="buscadorCatalogo" placeholder="Buscar trabajo por nombre completo...">
             </div>
 
-            <div class="grid-catalogo reveal" id="catalogoGrid">
+            <div class="grid-catalogo" id="catalogoGrid">
                 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/. 250</span>
                     <figure class="imagen"><img src="imagen/PROTESIS TOTAL CON MALLA.jpg" alt="PROTESIS TOTAL CON MALLA" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+TOTAL+CON+MALLA'"></figure>
                     <div class="nombre"><h3>PROTESIS TOTAL CON MALLA</h3><p class="desc-corta">Prótesis acrílica completa reforzada con malla metálica interna para brindar mayor resistencia a fracturas y durabilidad.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/.400</span>
                     <figure class="imagen"><img src="imagen/PROTESIS TOTAL + TRIPLEX.jpg" alt="PROTESIS TOTAL + TRIPLEX" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+TOTAL+ ++TRIPLEX'"></figure>
                     <div class="nombre"><h3>PROTESIS TOTAL + TRIPLEX</h3><p class="desc-corta">Prótesis acrílica completa inyectada con sistema Triplex, asegurando un excelente ajuste, resistencia a impactos y alta estética.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/. 180</span>
                     <figure class="imagen"><img src="imagen/PROTESIS PARCIAL CON WIPLA.jpeg" alt="PROTESIS PARCIAL CON WIPLA" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+PARCIAL+CON+WIPLA'"></figure>
                     <div class="nombre"><h3>PROTESIS PARCIAL CON WIPLA</h3><p class="desc-corta">Prótesis parcial removible elaborada en acrílico con retenedores de alambre (Wipla), una solución económica y muy funcional.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/ 150</span>
                     <figure class="imagen"><img src="imagen/PROTESIS FLEXIBLE.jpg" alt="PROTESIS FLEXIBLE" loading="lazy"></figure>
                     <div class="nombre"><h3>PROTESIS FLEXIBLE</h3><p class="desc-corta">Prótesis removible inyectada en material termoplástico flexible, sin ganchos metálicos visibles, logrando máxima comodidad y estética.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/. 500</span>
                     <figure class="imagen"><img src="imagen/PROTESIS DE ZIRCONIO SOBRE IMPLANTE.webp" alt="PROTESIS DE ZIRCONIO SOBRE IMPLANTE" loading="lazy"></figure>
                     <div class="nombre"><h3>PROTESIS HIBRIDA</h3><p class="desc-corta">Estructura fija atornillada sobre implantes para restauración de arcada completa, garantizando soporte ideal, estética y función.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/ 80</span>
                     <figure class="imagen"><img src="imagen/PLACA DE CONTENCION HAWLEY.png" alt="PLACA DE CONTENCION HAWLEY" loading="lazy"></figure>
                     <div class="nombre"><h3>PLACA DE CONTENCION HAWLEY</h3><p class="desc-corta">Aparato removible tradicional con arco metálico y base acrílica, diseñado para mantener la posición de los dientes post-ortodoncia.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/. 50</span>
                     <figure class="imagen"><img src="imagen/PERNOS DIRECTOS DE ACRÍLICO.png" alt="PERNOS DIRECTOS DE ACRÍLICO" loading="lazy"></figure>
                     <div class="nombre"><h3>PERNOS DIRECTOS DE ACRÍLICO</h3><p class="desc-corta">Patrones y pernos elaborados en resina acrílica Duralay para una precisa reconstrucción y soporte de coronas definitivas.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/. 250</span>
                     <figure class="imagen"><img src="imagen/ORTODONCIA JAIRACK.jpeg" alt="ORTODONCIA JAIRACK" loading="lazy"></figure>
                     <div class="nombre"><h3>ORTODONCIA HYRAX / JAIRACK</h3><p class="desc-corta">Aparato ortopédico fijo diseñado para lograr la expansión rápida y segura del hueso maxilar superior en tratamientos de ortodoncia.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Fija</span><span class="precio">S/. 100</span>
                     <figure class="imagen"><img src="imagen/MANTENEDOR DE ESPACIO.jpg" alt="MANTENEDOR DE ESPACIO" loading="lazy"></figure>
                     <div class="nombre"><h3>MANTENEDOR DE ESPACIO</h3><p class="desc-corta">Dispositivo pasivo utilizado para prevenir el cierre del espacio originado por la pérdida prematura de una pieza dental temporal.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Removible</span><span class="precio">S/. 80</span>
                     <figure class="imagen"><img src="imagen/JACKETS DE IVOCRON.png" alt="JACKETS DE IVOCRON" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Base+Metálica'"></figure>
                     <div class="nombre"><h3>JACKETS DE IVOCRON</h3><p class="desc-corta">Coronas libres de metal fabricadas en resina Ivocron, perfectas como provisionales de larga duración por su buena integración estética.</p></div>
                 </article>
                 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Removible</span><span class="precio">S/. 350</span>
                     <figure class="imagen"><img src="imagen/INCRUSTACIONES DE ZIRCONIO.jpg" alt="INCRUSTACIONES DE ZIRCONIO" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Zirconio'"></figure>
                     <div class="nombre"><h3>INCRUSTACIONES DE ZIRCONIO</h3><p class="desc-corta">Restauración indirecta (Inlay/Onlay) altamente estética y resistente para cavidades extensas, fresada con tecnología CAD/CAM.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Removible</span><span class="precio">S/. 150</span>
                     <figure class="imagen"><img src="imagen/FERULA DE ACRÍLICO.jpg" alt="Férula de Acrílico" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+de+Acrilico'"></figure>
                     <div class="nombre"><h3>Férula de Acrílico</h3><p class="desc-corta">Placa miorrelajante rígida de acrílico transparente curado, ideal para tratamientos de bruxismo severo y estabilización de la ATM.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Removible</span><span class="precio">S/. 50</span>
                     <figure class="imagen"><img src="imagen/FERULA DE ACETATO EN BACKUN.jpg" alt="Férula de Acetato en Backun" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+de+Acetato+en+Backun'"></figure>
                     <div class="nombre"><h3>Férula de Acetato en Vacuum</h3><p class="desc-corta">Placa termoformada al vacío, disponible en material blando o rígido, ideal para blanqueamientos dentales o contención ligera.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Removible</span><span class="precio">S/. 10</span>
                     <figure class="imagen"><img src="imagen/CUBETA INDIVIDUAL.jpg" alt="CUBETA INDIVIDUAL" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+Blanda'"></figure>
                     <div class="nombre"><h3>CUBETA INDIVIDUAL</h3><p class="desc-corta">Cubeta adaptada a la anatomía específica del paciente, fabricada en acrílico para lograr impresiones de trabajo de altísima precisión.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Removible</span><span class="precio">S/. 50</span>
                     <figure class="imagen"><img src="imagen/CORONAS PROVISIONALES TERMO CURABLE.webp" alt="CORONAS PROVISIONALES TERMO CURABLE" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONAS PROVISIONALES TERMO CURABLE</h3><p class="desc-corta">Provisionales de acrílico procesados por calor (termocurado). Ofrecen mayor dureza, mejor adaptación y un excelente pulido brillante.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Removible</span><span class="precio">S/. 30</span>
                     <figure class="imagen"><img src="imagen/CORONAS PROVISIONALES AUTOCURABLE.jpg" alt="CORONAS PROVISIONALES AUTOCURABLE" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONAS PROVISIONALES AUTOCURABLE</h3><p class="desc-corta">Provisionales rápidos de acrílico autocurable, ideales para proteger los muñones de manera inmediata en la clínica.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 130</span>
                     <figure class="imagen"><img src="imagen/CORONAS PORCELANA EN VENEER.jpg" alt="CORONAS PORCELANA EN VENEER" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Coronas+Porcelanas+en+Veneer'"></figure>
                     <div class="nombre"><h3>CORONAS PORCELANA EN VENEER</h3><p class="desc-corta">Coronas metal-cerámica o carillas completas diseñadas para restaurar el frente estético combinando resistencia base y belleza superficial.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 400</span>
                     <figure class="imagen"><img src="imagen/CORONAS DE ZIRCONIO.jpg" alt="CORONAS DE ZIRCONIO" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONAS DE ZIRCONIO</h3><p class="desc-corta">Coronas totalmente libres de metal fresadas digitalmente. Brindan máxima biocompatibilidad, resistencia y un perfil altamente estético.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 110</span>
                     <figure class="imagen"><img src="imagen/CORONAS DE PORCELANA.jpg" alt="CORONAS DE PORCELANA" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONAS DE PORCELANA</h3><p class="desc-corta">Restauraciones de cobertura total elaboradas en cerámica para brindar una anatomía y traslucidez indetectable y natural.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 60</span>
                     <figure class="imagen"><img src="imagen/CORONAS DE METAL.png" alt="CORONAS DE METAL" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONAS DE METAL</h3><p class="desc-corta">Coronas 100% metálicas coladas (aleación no noble), extremadamente resistentes y duraderas, indicadas exclusivamente para el sector posterior.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 90</span>
                     <figure class="imagen"><img src="imagen/CORONAS DE IVOCRON.png" alt="CORONAS DE IVOCRON" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONAS DE IVOCRON</h3><p class="desc-corta">Coronas elaboradas en resina acrílica mejorada, proporcionando una solución temporal estética y muy económica frente a la porcelana.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 150</span>
                     <figure class="imagen"><img src="imagen/CORONAS CON HOMBRO CERAMICO.png" alt="CORONAS CON HOMBRO CERAMICO" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONAS CON HOMBRO CERAMICO</h3><p class="desc-corta">Coronas metal-cerámica que eliminan el collar metálico en el margen cervical, evitando la antiestética línea oscura en la encía.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 200</span>
                     <figure class="imagen"><img src="imagen/CORONA DE IMPLANTE.jpg" alt="CORONA DE IMPLANTE" loading="lazy"></figure>
                     <div class="nombre"><h3>CORONA DE IMPLANTE</h3><p class="desc-corta">Corona individual diseñada para ser cementada o atornillada sobre un pilar o implante dental, devolviendo anatomía y función masticatoria.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 400</span>
                     <figure class="imagen"><img src="imagen/BASE METALICA CON ACRILICO TRIPLEX.jpg" alt="BASE METALICA CON ACRILICO TRIPLEX" loading="lazy"></figure>
                     <div class="nombre"><h3>BASE METALICA CON ACRILICO TRIPLEX</h3><p class="desc-corta">Prótesis parcial removible que combina un esqueleto metálico firme con acrílico inyectado Triplex para máxima duración e integración.</p></div>
                 </article>
 
-                <article class="cuadro item-catalogo">
+                <article class="cuadro item-catalogo reveal">
                     <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 300</span>
                     <figure class="imagen"><img src="imagen/ATACHES.png" alt="ATACHES" loading="lazy"></figure>
                     <div class="nombre"><h3>ATACHES</h3><p class="desc-corta">Sistemas de anclaje de precisión (macho-hembra) ocultos dentro de las prótesis, eliminando ganchos metálicos para una estética superior.</p></div>
@@ -1100,12 +1065,12 @@
                 });
             }
 
-            /* ANIMACIÓN REVEAL AL HACER SCROLL */
+            /* ANIMACIÓN REVEAL CORREGIDA PARA CELULARES */
             const revealElements = document.querySelectorAll('.reveal');
             if('IntersectionObserver' in window) {
                 const revealObserver = new IntersectionObserver((entries) => {
                     entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); revealObserver.unobserve(entry.target); } });
-                }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+                }, { threshold: 0.05 }); /* Modificado para que siempre salte en móviles */
                 revealElements.forEach(el => revealObserver.observe(el));
             } else { revealElements.forEach(el => el.classList.add('active')); }
 
