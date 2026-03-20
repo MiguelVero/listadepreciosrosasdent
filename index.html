@@ -65,30 +65,64 @@
             box-shadow: 0 0 10px var(--accent-cyan);
         }
 
-        /* ==================== PANTALLA DE CARGA ==================== */
+        /* ==================== PANTALLA DE CARGA CON CANVAS INTERACTIVO ==================== */
         #preloader {
-            position: fixed; inset: 0; background: var(--bg-base); z-index: 10000;
+            position: fixed; inset: 0; 
+            background: radial-gradient(circle at center, #0a1128 0%, #030712 100%); 
+            z-index: 10000;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             transition: opacity 0.8s ease, visibility 0.8s ease;
+            overflow: hidden;
         }
         #preloader.hidden { opacity: 0; visibility: hidden; }
-        .preloader-content { text-align: center; padding: 0 20px; }
-        .preloader-icon {
-            font-size: 4rem; background: var(--gradient-pro); -webkit-background-clip: text; color: transparent;
-            margin-bottom: 20px; animation: pulse-glow 2s infinite;
+        
+        /* Canvas para las partículas interactivas */
+        #preloader-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
         }
-        @keyframes pulse-glow {
-            0%, 100% { filter: drop-shadow(0 0 0 rgba(0, 242, 254, 0)); transform: scale(1); }
-            50% { filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.6)); transform: scale(1.1); }
+
+        .preloader-content { text-align: center; padding: 0 20px; position: relative; z-index: 2; }
+        
+        /* Contenedor Nuevo para Diente y Rosas */
+        .preloader-logo-wrapper {
+            position: relative;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 280px;
+            height: 280px;
+            margin-bottom: 20px;
         }
-        .preloader-title { font-size: 2rem; font-weight: 800; margin-bottom: 30px; letter-spacing: 2px; }
+
+        .preloader-image-main {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; 
+            filter: drop-shadow(0 0 25px rgba(245, 158, 11, 0.3)) 
+                    drop-shadow(0 0 10px rgba(0, 242, 254, 0.2)); 
+            animation: pulse-logo 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-logo {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        .preloader-title { font-size: 2.2rem; font-weight: 800; margin-bottom: 30px; letter-spacing: 3px; text-transform: uppercase; }
         .btn-enter {
-            background: var(--gradient-pro); color: #fff; border: none; padding: 15px 40px;
-            font-size: 1.1rem; font-weight: 700; border-radius: 50px; cursor: pointer;
-            text-transform: uppercase; letter-spacing: 1px; box-shadow: var(--shadow-glow);
-            transition: var(--transition-smooth); width: 100%; max-width: 300px;
+            background: var(--gradient-pro); color: #fff; border: none; padding: 16px 45px;
+            font-size: 1.1rem; font-weight: 800; border-radius: 50px; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 2px; box-shadow: var(--shadow-glow);
+            transition: var(--transition-smooth); width: 100%; max-width: 320px; position: relative; overflow: hidden;
         }
-        .btn-enter:hover { transform: translateY(-5px) scale(1.05); }
+        .btn-enter::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.4), transparent);
+            transform: skewX(-20deg); animation: shine 3s infinite;
+        }
+        @keyframes shine { 100% { left: 200%; } }
+        .btn-enter:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 35px rgba(0, 242, 254, 0.6); }
 
         /* ==================== NAVBAR ==================== */
         .navbar { 
@@ -102,8 +136,17 @@
             border-bottom: 1px solid var(--border-glass); box-shadow: var(--shadow-glass); 
         }
         .navbar-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 24px; }
-        .navbar-logo { font-weight: 800; font-size: 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 10px; text-decoration: none;}
-        .navbar-logo i { color: var(--accent-cyan); font-size: 1.8rem; }
+        
+        .navbar-logo { font-weight: 800; font-size: 1.6rem; color: var(--text-main); display: flex; align-items: center; gap: 15px; text-decoration: none;}
+        
+        /* Aumentamos drásticamente el tamaño del logo en el menú */
+        .mini-logo-nav { 
+            width: 75px; 
+            height: 50px; 
+            object-fit: contain; 
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.2)); 
+        }
+        
         .navbar-menu { display: flex; gap: 40px; align-items: center; }
         .nav-link { 
             color: var(--text-muted); text-decoration: none; font-size: 0.85rem; 
@@ -161,6 +204,25 @@
         .hero-overlay {
             position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,7,18,0.2) 0%, var(--bg-base) 100%); z-index: 1;
         }
+
+        .lightning-flash {
+            position: absolute; inset: 0; background-color: #ffffff; opacity: 0; z-index: 1; pointer-events: none; mix-blend-mode: overlay; transition: opacity 0.05s ease-out;
+        }
+
+        #hero-rain-container {
+            position: absolute; inset: -20%; z-index: 2; overflow: hidden; pointer-events: none; transform: rotate(15deg);
+        }
+        .raindrop {
+            position: absolute; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0.6));
+            width: 1px; height: 25px; border-radius: 50%; animation: fallRain linear infinite;
+        }
+        @keyframes fallRain {
+            0% { transform: translateY(-10vh); opacity: 0; }
+            10% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(120vh); opacity: 0; }
+        }
+
         .header-content { position: relative; z-index: 3; padding: 0 24px; max-width: 900px; width: 100%; }
         header h1 { font-size: clamp(2rem, 8vw, 5.5rem); font-weight: 800; margin-bottom: 25px; line-height: 1.1; letter-spacing: -1px; }
         header h1 span { color: var(--accent-cyan); display: block; }
@@ -170,62 +232,72 @@
             background: var(--accent-cyan); color: #000; padding: 16px 40px; font-size: 0.95rem;
             text-decoration: none; border-radius: 50px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; 
             transition: var(--transition-smooth); display: inline-flex; align-items: center; gap: 10px; justify-content: center;
-            box-shadow: 0 10px 20px rgba(0, 242, 254, 0.3); border: none; cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 242, 254, 0.3); border: none; cursor: pointer; position: relative; z-index: 10;
         }
         .btn-primary:hover { transform: translateY(-3px); box-shadow: var(--shadow-glow); background: #fff; }
 
-        /* ==================== SECCIÓN VIDEO PROCESO ==================== */
-        .video-section { padding: 100px 24px; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center; width: 100%; }
+        /* ==================== SECCIÓN VIDEO PROCESO (INVIERNO) ==================== */
+        .video-section { 
+            position: relative; padding: 100px 24px; overflow: hidden; width: 100%; background-color: var(--bg-base);
+        }
+        .winter-bg {
+            position: absolute; inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1418985991508-e47386d96a71?q=80&w=2070&auto=format&fit=crop');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            opacity: 0.15; z-index: 0;
+        }
+        .winter-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, var(--bg-base) 0%, rgba(3,7,18,0.5) 50%, var(--bg-base) 100%);
+            z-index: 1;
+        }
+        .snowflake {
+            position: absolute; background: #ffffff; border-radius: 50%;
+            filter: blur(1px); pointer-events: none; z-index: 2;
+            animation: snowFall linear infinite;
+        }
+        @keyframes snowFall {
+            0% { transform: translateY(-20px) translateX(0); opacity: 0; }
+            20% { opacity: 0.8; }
+            80% { opacity: 0.6; }
+            100% { transform: translateY(110vh) translateX(30px); opacity: 0; }
+        }
+
+        .video-section-content { 
+            position: relative; z-index: 5; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr 1fr; gap: 60px; align-items: center; width: 100%; 
+        }
         
         .video-container {
             position: relative; border-radius: 16px; overflow: hidden; width: 100%;
-            border: 1px solid var(--border-glass); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-            background: #000; 
+            border: 1px solid var(--border-glass); box-shadow: 0 20px 40px rgba(0,0,0,0.5); background: #000; 
             line-height: 0; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
-            transition: all 0.4s ease;
-            cursor: pointer;
-            z-index: 10;
+            transition: all 0.4s ease; cursor: pointer; z-index: 10;
         }
-        
         .video-container.is-playing {
-            border-color: rgba(0, 242, 254, 0.4); background: #000;
-            box-shadow: 0 0 35px rgba(0, 242, 254, 0.15), 0 20px 40px rgba(0,0,0,0.6);
-            animation: breatheGlow 4s infinite alternate ease-in-out;
+            border-color: rgba(0, 242, 254, 0.4); background: #000; box-shadow: 0 0 35px rgba(0, 242, 254, 0.15), 0 20px 40px rgba(0,0,0,0.6); animation: breatheGlow 4s infinite alternate ease-in-out;
         }
         @keyframes breatheGlow {
             0% { box-shadow: 0 0 20px rgba(0, 242, 254, 0.1), 0 20px 40px rgba(0,0,0,0.6); }
             100% { box-shadow: 0 0 45px rgba(0, 242, 254, 0.25), 0 20px 40px rgba(0,0,0,0.6); }
         }
 
-        .video-container video { 
-            width: 100%; height: 100%; object-fit: cover; background: transparent; border-radius: 16px;
-        }
+        .video-container video { width: 100%; height: 100%; object-fit: cover; background: transparent; border-radius: 16px; }
         
         .center-play-btn {
             position: absolute; z-index: 5; font-size: 4.5rem; color: rgba(255, 255, 255, 0.8);
-            text-shadow: 0 10px 20px rgba(0,0,0,0.5); pointer-events: none;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            transform: scale(1); opacity: 1;
-            filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.4));
+            text-shadow: 0 10px 20px rgba(0,0,0,0.5); pointer-events: none; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: scale(1); opacity: 1; filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.4));
         }
-        .video-container.is-playing .center-play-btn {
-            transform: scale(1.5); opacity: 0;
-        }
+        .video-container.is-playing .center-play-btn { transform: scale(1.5); opacity: 0; }
 
-        /* Controles ocultos por defecto, controlados solo por JS */
         .custom-controls {
             position: absolute; bottom: 0; left: 0; width: 100%;
             background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
             padding: 40px 20px 15px 20px; display: flex; align-items: center; gap: 15px;
-            opacity: 0; visibility: hidden; pointer-events: none; 
-            transition: opacity 0.4s ease, visibility 0.4s ease; 
-            z-index: 10;
+            opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.4s ease, visibility 0.4s ease; z-index: 10;
             border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;
         }
-
-        .video-container.show-controls .custom-controls {
-            opacity: 1; visibility: visible; pointer-events: auto;
-        }
+        .video-container.show-controls .custom-controls { opacity: 1; visibility: visible; pointer-events: auto; }
         
         .control-btn {
             background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer;
@@ -240,8 +312,7 @@
         .progress-bar:hover { height: 6px; }
         .progress-bar::-webkit-slider-thumb {
             -webkit-appearance: none; appearance: none; width: 14px; height: 14px;
-            border-radius: 50%; background: var(--accent-cyan); cursor: pointer;
-            box-shadow: 0 0 10px rgba(0, 242, 254, 0.8);
+            border-radius: 50%; background: var(--accent-cyan); cursor: pointer; box-shadow: 0 0 10px rgba(0, 242, 254, 0.8);
         }
         .time-display { color: #fff; font-size: 0.8rem; font-family: monospace; }
         
@@ -250,27 +321,56 @@
         .video-info h2 span { color: var(--accent-cyan); }
         .video-info p { color: var(--text-muted); font-size: clamp(0.95rem, 3vw, 1.05rem); margin-bottom: 30px; line-height: 1.7; }
         
+        /* Aumentamos tamaño y relleno del botón para acomodar bien la rosa */
         .feature-tag {
-            display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 242, 254, 0.05); color: var(--accent-cyan);
-            padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 700; margin-bottom: 20px; border: 1px solid rgba(0, 242, 254, 0.2);
+            display: inline-flex; align-items: center; gap: 12px; background: rgba(0, 242, 254, 0.05); color: #fff;
+            padding: 8px 24px; border-radius: 50px; font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; border: 1px solid rgba(0, 242, 254, 0.2);
         }
+        .micro-logo-tag { 
+            width: 55px; 
+            height: 40px; 
+            object-fit: contain; 
+            filter: drop-shadow(0 0 5px rgba(255,255,255,0.1)); 
+        }
+
         .check-list { display: flex; flex-direction: column; gap: 15px; }
         .check-list div { display: flex; align-items: center; gap: 15px; }
-        .check-list i { color: var(--success); font-size: 1.4rem; }
+        .check-list i { color: var(--accent-cyan); font-size: 1.4rem; }
         .check-list span { font-weight: 500; font-size: 0.95rem; color: #e5e7eb;}
 
-        /* ==================== CATÁLOGO & BUSCADOR PRO ==================== */
-        #catalogo { padding: 60px 0 120px 0; width: 100%; }
-        
-        /* MAGIA ELEGANCIA: Letras en mayúsculas y espaciado premium */
+        /* ==================== CATÁLOGO & BUSCADOR PRO (PRIMAVERA) ==================== */
+        #catalogo { 
+            position: relative; padding: 100px 0 120px 0; width: 100%; overflow: hidden; background-color: var(--bg-base);
+        }
+        .spring-bg {
+            position: absolute; inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?q=80&w=2070&auto=format&fit=crop'); 
+            background-size: cover; background-position: center; background-attachment: fixed;
+            opacity: 0.12; z-index: 0;
+        }
+        .spring-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, var(--bg-base) 0%, rgba(3,7,18,0.4) 50%, var(--bg-base) 100%);
+            z-index: 1;
+        }
+        .firefly {
+            position: absolute; border-radius: 50%; pointer-events: none; z-index: 2;
+            animation: floatMagic ease-in-out infinite alternate;
+        }
+        @keyframes floatMagic {
+            0% { transform: translateY(0) scale(1); opacity: 0.1; }
+            100% { transform: translateY(-30px) scale(1.5); opacity: 0.7; }
+        }
+
+        .content-wrapper-pro { position: relative; z-index: 5; }
+
         .section-title { 
             text-align: center; margin-bottom: 30px; padding: 0 20px; 
             font-size: clamp(2rem, 5vw, 2.5rem); font-weight: 800; 
             letter-spacing: 2px; text-transform: uppercase; 
         }
-        .section-title span { color: var(--accent-cyan); }
+        .section-title span { color: var(--success); }
 
-        /* ==================== BUSCADOR ==================== */
         .buscador-container {
             max-width: 600px; width: 100%; margin: 0 auto 50px auto; padding: 0 24px;
             position: relative; display: flex; align-items: center;
@@ -280,33 +380,29 @@
         }
         #buscadorCatalogo {
             width: 100%; padding: 16px 20px 16px 55px; border-radius: 50px;
-            background: rgba(17, 24, 39, 0.4); border: 1px solid var(--border-glass);
+            background: rgba(17, 24, 39, 0.6); border: 1px solid var(--border-glass); backdrop-filter: blur(5px);
             color: var(--text-main); font-size: 1rem; font-family: inherit; outline: none; transition: var(--transition-smooth);
         }
         #buscadorCatalogo::placeholder { color: var(--text-muted); }
-        #buscadorCatalogo:focus { border-color: var(--accent-cyan); box-shadow: 0 0 20px rgba(0, 242, 254, 0.2); background: rgba(17, 24, 39, 0.8); }
-        #buscadorCatalogo:focus + i, .buscador-container:focus-within i { color: var(--accent-cyan); }
+        #buscadorCatalogo:focus { border-color: var(--success); box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); background: rgba(17, 24, 39, 0.9); }
+        #buscadorCatalogo:focus + i, .buscador-container:focus-within i { color: var(--success); }
 
         .grid-catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; padding: 0 24px; max-width: 1280px; margin: 0 auto; width: 100%; }
         
         .cuadro { 
-            background: rgba(17, 24, 39, 0.4); border-radius: 16px; overflow: hidden; width: 100%;
-            border: 1px solid var(--border-glass); cursor: pointer; position: relative;
+            background: rgba(17, 24, 39, 0.6); border-radius: 16px; overflow: hidden; width: 100%;
+            border: 1px solid var(--border-glass); cursor: pointer; position: relative; backdrop-filter: blur(8px);
             transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
-        .cuadro:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.5); border-color: rgba(0, 242, 254, 0.3); }
+        .cuadro:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.6); border-color: rgba(16, 185, 129, 0.4); }
         
         .precio { 
             position: absolute; top: 15px; right: 15px; background: rgba(3, 7, 18, 0.8); padding: 8px 16px; border-radius: 50px; font-weight: 800; z-index: 10; 
             font-size: 0.95rem; color: #fff; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(5px);
         }
-        .categoria-badge {
-            position: absolute; top: 15px; left: 15px; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 0.7rem; z-index: 10; 
-            text-transform: uppercase; letter-spacing: 1px; color: var(--text-main); backdrop-filter: blur(5px);
-        }
 
         .imagen { 
-            width: 100%; height: 260px; overflow: hidden; position: relative; background: #050b14;
+            width: 100%; height: 260px; overflow: hidden; position: relative; background: rgba(5, 11, 20, 0.8);
             display: flex; justify-content: center; align-items: center;
         }
         .imagen img { 
@@ -366,7 +462,6 @@
         .zoom-container img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.1s ease-out; }
 
         .modal-info-area { display: flex; flex-direction: column; justify-content: center; width: 100%; }
-        .modal-badge { display: inline-block; background: rgba(0, 242, 254, 0.1); color: var(--accent-cyan); padding: 5px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; width: max-content; }
         .modal-title { font-size: clamp(1.5rem, 4vw, 2.2rem); font-weight: 800; color: var(--text-main); margin-bottom: 10px; line-height: 1.2; }
         .modal-price { font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 20px; }
         .modal-desc { color: var(--text-muted); font-size: clamp(0.9rem, 2vw, 1rem); margin-bottom: 30px; line-height: 1.6; }
@@ -395,8 +490,7 @@
             position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
             background: transparent; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.15);
             padding: 12px 30px; border-radius: 50px; font-weight: 500; text-decoration: none; text-transform: uppercase;
-            letter-spacing: 2px; font-size: 0.85rem; transition: all 0.4s ease;
-            backdrop-filter: blur(5px);
+            letter-spacing: 2px; font-size: 0.85rem; transition: all 0.4s ease; backdrop-filter: blur(5px);
         }
         .btn-social i { font-size: 1.2rem; transition: transform 0.4s ease; }
         .btn-social:hover { background: rgba(255, 255, 255, 0.05); color: #fff; border-color: rgba(255, 255, 255, 0.4); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); }
@@ -406,7 +500,7 @@
 
         /* ==================== RESPONSIVE (MAGIA MÓVIL) ==================== */
         @media (max-width: 992px) {
-            .video-section { grid-template-columns: 1fr; text-align: center; padding: 60px 24px; }
+            .video-section-content { grid-template-columns: 1fr; text-align: center; }
             .video-info { order: -1; }
             .check-list div { justify-content: center; }
             .modal-grid { grid-template-columns: 1fr; gap: 30px; }
@@ -419,8 +513,7 @@
             .hamburger { display: block; z-index: 1001; }
             .navbar-menu { 
                 position: fixed; top: 0; right: -100%; width: 100%; height: 100vh; 
-                background: rgba(3, 7, 18, 0.98); 
-                backdrop-filter: blur(20px); flex-direction: column; 
+                background: rgba(3, 7, 18, 0.98); backdrop-filter: blur(20px); flex-direction: column; 
                 justify-content: center; align-items: center; transition: var(--transition-smooth);
             }
             .navbar-menu.active { right: 0; }
@@ -429,6 +522,9 @@
             .grid-catalogo { grid-template-columns: 1fr; gap: 20px; padding: 0 20px; }
             .imagen { height: 240px; }
             
+            /* Ajustes para logo móvil si es necesario */
+            .mini-logo-nav { width: 60px; height: 40px; }
+
             .whatsapp-btn { width: 55px; height: 55px; font-size: 1.8rem; bottom: 20px; right: 20px; }
             .btn-up { bottom: 20px; left: 20px; }
             .music-player-btn { bottom: 90px; right: 20px; width: 45px; height: 45px; }
@@ -460,11 +556,14 @@
 <body>
 
     <div id="preloader">
+        <canvas id="preloader-canvas"></canvas>
         <div class="preloader-content">
-            <i class="fa-solid fa-tooth preloader-icon"></i>
-            <h2 class="preloader-title">ROSAS DENT</h2>
+            <div class="preloader-logo-wrapper">
+                <img src="imagen/istockphoto-182413914-612x612-removebg-preview.png" class="preloader-image-main" alt="Dentadura con rosa">
+            </div>
+             <h2 class="preloader-title">ROSAS DENT</h2>
             <button id="btnEnterSite" class="btn-enter">Ingresar al Catálogo</button>
-            <p style="margin-top:15px; color:var(--text-muted); font-size:0.8rem;"><i class="fa-solid fa-headphones"></i> Experiencia con sonido</p>
+            <p style="margin-top:20px; color:var(--text-muted); font-size:0.85rem; letter-spacing: 1px;"><i class="fa-solid fa-headphones"></i> Experiencia inmersiva con sonido</p>
         </div>
     </div>
 
@@ -476,7 +575,9 @@
 
     <nav class="navbar" id="navbar">
         <div class="navbar-container">
-            <a href="#" class="navbar-logo"><i class="fa-solid fa-tooth"></i> ROSAS DENT</a>
+            <a href="#" class="navbar-logo">
+                <img src="imagen/istockphoto-182413914-612x612-removebg-preview.png" alt="Rosas Dent" class="mini-logo-nav"> ROSAS DENT
+            </a>
             <button class="hamburger" id="hamburger" aria-label="Menú"><i class="fa-solid fa-bars-staggered"></i></button>
             <div class="navbar-menu" id="navMenu">
                 <a href="#home" class="nav-link active">INICIO</a>
@@ -490,6 +591,10 @@
         <header id="home">
             <div class="hero-bg-image"></div>
             <div class="hero-overlay"></div>
+            
+            <div id="lightning-flash" class="lightning-flash"></div>
+            <div id="hero-rain-container"></div>
+            
             <div class="header-content reveal active">
                 <h1>ALTA ESTÉTICA <span>DIGITAL</span></h1>
                 <p>Potenciamos el prestigio de tu clínica con rehabilitaciones impecables. Diseño y el arte sutil y Dental.</p>
@@ -498,190 +603,204 @@
         </header>
 
         <section class="video-section reveal" id="proceso">
-            <div class="video-container" id="videoContainer" title="Haz clic para pausar/reproducir">
-                <i class="fa-solid fa-play center-play-btn" id="centerPlayBtn"></i>
-                
-                <video id="promoVideo" src="vid/WhatsApp Video 2026-03-19 at 5.51.39 PM.mp4" autoplay loop muted playsinline disablePictureInPicture></video>
-                
-                <div class="custom-controls">
-                    <button class="control-btn" id="playPauseBtn" title="Reproducir/Pausar"><i class="fa-solid fa-play"></i></button>
-                    <div class="progress-wrapper"><input type="range" id="progressBar" class="progress-bar" min="0" max="100" value="0" step="0.1"></div>
-                    <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
-                    <button class="control-btn" id="muteBtn" title="Silenciar/Activar Sonido"><i class="fa-solid fa-volume-xmark"></i></button>
-                </div>
-            </div>
+            <div class="winter-bg"></div>
+            <div class="winter-overlay"></div>
+            <div id="snow-container" style="position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;"></div>
 
-            <div class="video-info">
-                <span class="feature-tag"><i class="fa-solid fa-tooth"></i> Rosas Dent</span>
-                <h2>Precisión que redefine la <span>Odontología</span></h2>
-                <p>En <strong>Rosas Dent</strong>, fusionamos tecnología de alta precisión con el fresado para asegurar un sellado marginal que previene filtraciones y garantiza la salud gingival del paciente.</p>
-                <div class="check-list">
-                    <div><i class="fa-solid fa-circle-check"></i><span>Tu sonrisa, nuestra mejor obra de arte.</span></div>
-                    <div><i class="fa-solid fa-circle-check"></i><span>Pasión por la perfección dental.</span></div>
+            <div class="video-section-content">
+                <div class="video-container" id="videoContainer" title="Haz clic para pausar/reproducir">
+                    <i class="fa-solid fa-play center-play-btn" id="centerPlayBtn"></i>
+                    
+                    <video id="promoVideo" src="vid/WhatsApp Video 2026-03-19 at 5.51.39 PM.mp4" autoplay loop muted playsinline disablePictureInPicture></video>
+                    
+                    <div class="custom-controls">
+                        <button class="control-btn" id="playPauseBtn" title="Reproducir/Pausar"><i class="fa-solid fa-play"></i></button>
+                        <div class="progress-wrapper"><input type="range" id="progressBar" class="progress-bar" min="0" max="100" value="0" step="0.1"></div>
+                        <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+                        <button class="control-btn" id="muteBtn" title="Silenciar/Activar Sonido"><i class="fa-solid fa-volume-xmark"></i></button>
+                    </div>
+                </div>
+
+                <div class="video-info">
+                    <span class="feature-tag">
+                        <img src="imagen/istockphoto-182413914-612x612-removebg-preview.png" alt="Icono" class="micro-logo-tag"> Rosas Dent
+                    </span>
+                    <h2>Precisión que redefine la <span>Odontología</span></h2>
+                    <p>En <strong>Rosas Dent</strong>, fusionamos tecnología de alta precisión con el fresado para asegurar un sellado marginal que previene filtraciones y garantiza la salud gingival del paciente.</p>
+                    <div class="check-list">
+                        <div><i class="fa-solid fa-circle-check"></i><span>Tu sonrisa, nuestra mejor obra de arte.</span></div>
+                        <div><i class="fa-solid fa-circle-check"></i><span>Pasión por la perfección dental.</span></div>
+                    </div>
                 </div>
             </div>
         </section>
 
         <section id="catalogo">
-            <h2 class="section-title">NUESTRO <span>CATÁLOGO</span></h2>
+            <div class="spring-bg"></div>
+            <div class="spring-overlay"></div>
+            <div id="firefly-container" style="position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;"></div>
 
-            <div class="buscador-container reveal active">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="buscadorCatalogo" placeholder="Buscar trabajo por nombre completo...">
-            </div>
+            <div class="content-wrapper-pro">
+                <h2 class="section-title">NUESTRO <span>CATÁLOGO</span></h2>
 
-            <div class="grid-catalogo" id="catalogoGrid">
-                
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/. 250</span>
-                    <figure class="imagen"><img src="imagen/PROTESIS TOTAL CON MALLA.jpg" alt="PROTESIS TOTAL CON MALLA" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+TOTAL+CON+MALLA'"></figure>
-                    <div class="nombre"><h3>PROTESIS TOTAL CON MALLA</h3><p class="desc-corta">Prótesis acrílica completa reforzada con malla metálica interna para brindar mayor resistencia a fracturas y durabilidad.</p></div>
-                </article>
+                <div class="buscador-container reveal active">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="buscadorCatalogo" placeholder="Buscar trabajo por nombre completo...">
+                </div>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/.400</span>
-                    <figure class="imagen"><img src="imagen/PROTESIS TOTAL + TRIPLEX.jpg" alt="PROTESIS TOTAL + TRIPLEX" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+TOTAL+ ++TRIPLEX'"></figure>
-                    <div class="nombre"><h3>PROTESIS TOTAL + TRIPLEX</h3><p class="desc-corta">Prótesis acrílica completa inyectada con sistema Triplex, asegurando un excelente ajuste, resistencia a impactos y alta estética.</p></div>
-                </article>
+                <div class="grid-catalogo" id="catalogoGrid">
+                    
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 250</span>
+                        <figure class="imagen"><img src="imagen/PROTESIS TOTAL CON MALLA.jpg" alt="PROTESIS TOTAL CON MALLA" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+TOTAL+CON+MALLA'"></figure>
+                        <div class="nombre"><h3>PROTESIS TOTAL CON MALLA</h3><p class="desc-corta">Prótesis acrílica completa reforzada con malla metálica interna para brindar mayor resistencia a fracturas y durabilidad.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/. 180</span>
-                    <figure class="imagen"><img src="imagen/PROTESIS PARCIAL CON WIPLA.jpeg" alt="PROTESIS PARCIAL CON WIPLA" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+PARCIAL+CON+WIPLA'"></figure>
-                    <div class="nombre"><h3>PROTESIS PARCIAL CON WIPLA</h3><p class="desc-corta">Prótesis parcial removible elaborada en acrílico con retenedores de alambre (Wipla), una solución económica y muy funcional.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/.400</span>
+                        <figure class="imagen"><img src="imagen/PROTESIS TOTAL + TRIPLEX.jpg" alt="PROTESIS TOTAL + TRIPLEX" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+TOTAL+ ++TRIPLEX'"></figure>
+                        <div class="nombre"><h3>PROTESIS TOTAL + TRIPLEX</h3><p class="desc-corta">Prótesis acrílica completa inyectada con sistema Triplex, asegurando un excelente ajuste, resistencia a impactos y alta estética.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/ 150</span>
-                    <figure class="imagen"><img src="imagen/PROTESIS FLEXIBLE.jpg" alt="PROTESIS FLEXIBLE" loading="lazy"></figure>
-                    <div class="nombre"><h3>PROTESIS FLEXIBLE</h3><p class="desc-corta">Prótesis removible inyectada en material termoplástico flexible, sin ganchos metálicos visibles, logrando máxima comodidad y estética.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 180</span>
+                        <figure class="imagen"><img src="imagen/PROTESIS PARCIAL CON WIPLA.jpeg" alt="PROTESIS PARCIAL CON WIPLA" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=PROTESIS+PARCIAL+CON+WIPLA'"></figure>
+                        <div class="nombre"><h3>PROTESIS PARCIAL CON WIPLA</h3><p class="desc-corta">Prótesis parcial removible elaborada en acrílico con retenedores de alambre (Wipla), una solución económica y muy funcional.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/. 500</span>
-                    <figure class="imagen"><img src="imagen/PROTESIS DE ZIRCONIO SOBRE IMPLANTE.webp" alt="PROTESIS DE ZIRCONIO SOBRE IMPLANTE" loading="lazy"></figure>
-                    <div class="nombre"><h3>PROTESIS HIBRIDA</h3><p class="desc-corta">Estructura fija atornillada sobre implantes para restauración de arcada completa, garantizando soporte ideal, estética y función.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/ 150</span>
+                        <figure class="imagen"><img src="imagen/PROTESIS FLEXIBLE.jpg" alt="PROTESIS FLEXIBLE" loading="lazy"></figure>
+                        <div class="nombre"><h3>PROTESIS FLEXIBLE</h3><p class="desc-corta">Prótesis removible inyectada en material termoplástico flexible, sin ganchos metálicos visibles, logrando máxima comodidad y estética.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/ 80</span>
-                    <figure class="imagen"><img src="imagen/PLACA DE CONTENCION HAWLEY.png" alt="PLACA DE CONTENCION HAWLEY" loading="lazy"></figure>
-                    <div class="nombre"><h3>PLACA DE CONTENCION HAWLEY</h3><p class="desc-corta">Aparato removible tradicional con arco metálico y base acrílica, diseñado para mantener la posición de los dientes post-ortodoncia.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 500</span>
+                        <figure class="imagen"><img src="imagen/PROTESIS DE ZIRCONIO SOBRE IMPLANTE.webp" alt="PROTESIS DE ZIRCONIO SOBRE IMPLANTE" loading="lazy"></figure>
+                        <div class="nombre"><h3>PROTESIS HIBRIDA</h3><p class="desc-corta">Estructura fija atornillada sobre implantes para restauración de arcada completa, garantizando soporte ideal, estética y función.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/. 50</span>
-                    <figure class="imagen"><img src="imagen/PERNOS DIRECTOS DE ACRÍLICO.png" alt="PERNOS DIRECTOS DE ACRÍLICO" loading="lazy"></figure>
-                    <div class="nombre"><h3>PERNOS DIRECTOS DE ACRÍLICO</h3><p class="desc-corta">Patrones y pernos elaborados en resina acrílica Duralay para una precisa reconstrucción y soporte de coronas definitivas.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/ 80</span>
+                        <figure class="imagen"><img src="imagen/PLACA DE CONTENCION HAWLEY.png" alt="PLACA DE CONTENCION HAWLEY" loading="lazy"></figure>
+                        <div class="nombre"><h3>PLACA DE CONTENCION HAWLEY</h3><p class="desc-corta">Aparato removible tradicional con arco metálico y base acrílica, diseñado para mantener la posición de los dientes post-ortodoncia.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/. 250</span>
-                    <figure class="imagen"><img src="imagen/ORTODONCIA JAIRACK.jpeg" alt="ORTODONCIA JAIRACK" loading="lazy"></figure>
-                    <div class="nombre"><h3>ORTODONCIA HYRAX / JAIRACK</h3><p class="desc-corta">Aparato ortopédico fijo diseñado para lograr la expansión rápida y segura del hueso maxilar superior en tratamientos de ortodoncia.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 50</span>
+                        <figure class="imagen"><img src="imagen/PERNOS DIRECTOS DE ACRÍLICO.png" alt="PERNOS DIRECTOS DE ACRÍLICO" loading="lazy"></figure>
+                        <div class="nombre"><h3>PERNOS DIRECTOS DE ACRÍLICO</h3><p class="desc-corta">Patrones y pernos elaborados en resina acrílica Duralay para una precisa reconstrucción y soporte de coronas definitivas.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Fija</span><span class="precio">S/. 100</span>
-                    <figure class="imagen"><img src="imagen/MANTENEDOR DE ESPACIO.jpg" alt="MANTENEDOR DE ESPACIO" loading="lazy"></figure>
-                    <div class="nombre"><h3>MANTENEDOR DE ESPACIO</h3><p class="desc-corta">Dispositivo pasivo utilizado para prevenir el cierre del espacio originado por la pérdida prematura de una pieza dental temporal.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 250</span>
+                        <figure class="imagen"><img src="imagen/ORTODONCIA JAIRACK.jpeg" alt="ORTODONCIA JAIRACK" loading="lazy"></figure>
+                        <div class="nombre"><h3>ORTODONCIA HYRAX / JAIRACK</h3><p class="desc-corta">Aparato ortopédico fijo diseñado para lograr la expansión rápida y segura del hueso maxilar superior en tratamientos de ortodoncia.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Removible</span><span class="precio">S/. 80</span>
-                    <figure class="imagen"><img src="imagen/JACKETS DE IVOCRON.png" alt="JACKETS DE IVOCRON" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Base+Metálica'"></figure>
-                    <div class="nombre"><h3>JACKETS DE IVOCRON</h3><p class="desc-corta">Coronas libres de metal fabricadas en resina Ivocron, perfectas como provisionales de larga duración por su buena integración estética.</p></div>
-                </article>
-                
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Removible</span><span class="precio">S/. 350</span>
-                    <figure class="imagen"><img src="imagen/INCRUSTACIONES DE ZIRCONIO.jpg" alt="INCRUSTACIONES DE ZIRCONIO" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Zirconio'"></figure>
-                    <div class="nombre"><h3>INCRUSTACIONES DE ZIRCONIO</h3><p class="desc-corta">Restauración indirecta (Inlay/Onlay) altamente estética y resistente para cavidades extensas, fresada con tecnología CAD/CAM.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 100</span>
+                        <figure class="imagen"><img src="imagen/MANTENEDOR DE ESPACIO.jpg" alt="MANTENEDOR DE ESPACIO" loading="lazy"></figure>
+                        <div class="nombre"><h3>MANTENEDOR DE ESPACIO</h3><p class="desc-corta">Dispositivo pasivo utilizado para prevenir el cierre del espacio originado por la pérdida prematura de una pieza dental temporal.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Removible</span><span class="precio">S/. 150</span>
-                    <figure class="imagen"><img src="imagen/FERULA DE ACRÍLICO.jpg" alt="Férula de Acrílico" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+de+Acrilico'"></figure>
-                    <div class="nombre"><h3>FERULA DE ACRÍLICO</h3><p class="desc-corta">Placa miorrelajante rígida de acrílico transparente curado, ideal para tratamientos de bruxismo severo y estabilización de la ATM.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 80</span>
+                        <figure class="imagen"><img src="imagen/JACKETS DE IVOCRON.png" alt="JACKETS DE IVOCRON" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Base+Metálica'"></figure>
+                        <div class="nombre"><h3>JACKETS DE IVOCRON</h3><p class="desc-corta">Coronas libres de metal fabricadas en resina Ivocron, perfectas como provisionales de larga duración por su buena integración estética.</p></div>
+                    </article>
+                    
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 350</span>
+                        <figure class="imagen"><img src="imagen/INCRUSTACIONES DE ZIRCONIO.jpg" alt="INCRUSTACIONES DE ZIRCONIO" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Zirconio'"></figure>
+                        <div class="nombre"><h3>INCRUSTACIONES DE ZIRCONIO</h3><p class="desc-corta">Restauración indirecta (Inlay/Onlay) altamente estética y resistente para cavidades extensas, fresada con tecnología CAD/CAM.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Removible</span><span class="precio">S/. 50</span>
-                    <figure class="imagen"><img src="imagen/FERULA DE ACETATO EN BACKUN.jpg" alt="Férula de Acetato en Backun" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+de+Acetato+en+Backun'"></figure>
-                    <div class="nombre"><h3>FERULA DE ACETATO EN BACKUN</h3><p class="desc-corta">Placa termoformada al vacío, disponible en material blando o rígido, ideal para blanqueamientos dentales o contención ligera.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 150</span>
+                        <figure class="imagen"><img src="imagen/FERULA DE ACRÍLICO.jpg" alt="Férula de Acrílico" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+de+Acrilico'"></figure>
+                        <div class="nombre"><h3>FERULA DE ACRÍLICO</h3><p class="desc-corta">Placa miorrelajante rígida de acrílico transparente curado, ideal para tratamientos de bruxismo severo y estabilización de la ATM.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Removible</span><span class="precio">S/. 10</span>
-                    <figure class="imagen"><img src="imagen/CUBETA INDIVIDUAL.jpg" alt="CUBETA INDIVIDUAL" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+Blanda'"></figure>
-                    <div class="nombre"><h3>CUBETA INDIVIDUAL</h3><p class="desc-corta">Cubeta adaptada a la anatomía específica del paciente, fabricada en acrílico para lograr impresiones de trabajo de altísima precisión.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 50</span>
+                        <figure class="imagen"><img src="imagen/FERULA DE ACETATO EN BACKUN.jpg" alt="Férula de Acetato en Backun" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+de+Acetato+en+Backun'"></figure>
+                        <div class="nombre"><h3>FERULA DE ACETATO EN BACKUN</h3><p class="desc-corta">Placa termoformada al vacío, disponible en material blando o rígido, ideal para blanqueamientos dentales o contención ligera.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Removible</span><span class="precio">S/. 50</span>
-                    <figure class="imagen"><img src="imagen/CORONAS PROVISIONALES TERMO CURABLE.webp" alt="CORONAS PROVISIONALES TERMO CURABLE" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONAS PROVISIONALES TERMO CURABLE</h3><p class="desc-corta">Provisionales de acrílico procesados por calor (termocurado). Ofrecen mayor dureza, mejor adaptación y un excelente pulido brillante.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 10</span>
+                        <figure class="imagen"><img src="imagen/CUBETA INDIVIDUAL.jpg" alt="CUBETA INDIVIDUAL" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Ferula+Blanda'"></figure>
+                        <div class="nombre"><h3>CUBETA INDIVIDUAL</h3><p class="desc-corta">Cubeta adaptada a la anatomía específica del paciente, fabricada en acrílico para lograr impresiones de trabajo de altísima precisión.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Removible</span><span class="precio">S/. 30</span>
-                    <figure class="imagen"><img src="imagen/CORONAS PROVISIONALES AUTOCURABLE.jpg" alt="CORONAS PROVISIONALES AUTOCURABLE" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONAS PROVISIONALES AUTOCURABLE</h3><p class="desc-corta">Provisionales rápidos de acrílico autocurable, ideales para proteger los muñones de manera inmediata en la clínica.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 50</span>
+                        <figure class="imagen"><img src="imagen/CORONAS PROVISIONALES TERMO CURABLE.webp" alt="CORONAS PROVISIONALES TERMO CURABLE" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONAS PROVISIONALES TERMO CURABLE</h3><p class="desc-corta">Provisionales de acrílico procesados por calor (termocurado). Ofrecen mayor dureza, mejor adaptación y un excelente pulido brillante.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 130</span>
-                    <figure class="imagen"><img src="imagen/CORONAS PORCELANA EN VENEER.jpg" alt="CORONAS PORCELANA EN VENEER" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Coronas+Porcelanas+en+Veneer'"></figure>
-                    <div class="nombre"><h3>CORONAS PORCELANA EN VENEER</h3><p class="desc-corta">Coronas metal-cerámica o carillas completas diseñadas para restaurar el frente estético combinando resistencia base y belleza superficial.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 30</span>
+                        <figure class="imagen"><img src="imagen/CORONAS PROVISIONALES AUTOCURABLE.jpg" alt="CORONAS PROVISIONALES AUTOCURABLE" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONAS PROVISIONALES AUTOCURABLE</h3><p class="desc-corta">Provisionales rápidos de acrílico autocurable, ideales para proteger los muñones de manera inmediata en la clínica.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 400</span>
-                    <figure class="imagen"><img src="imagen/CORONAS DE ZIRCONIO.jpg" alt="CORONAS DE ZIRCONIO" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONAS DE ZIRCONIO</h3><p class="desc-corta">Coronas totalmente libres de metal fresadas digitalmente. Brindan máxima biocompatibilidad, resistencia y un perfil altamente estético.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 130</span>
+                        <figure class="imagen"><img src="imagen/CORONAS PORCELANA EN VENEER.jpg" alt="CORONAS PORCELANA EN VENEER" loading="lazy" onerror="this.src='https://placehold.co/600x400/111827/00f2fe?text=Coronas+Porcelanas+en+Veneer'"></figure>
+                        <div class="nombre"><h3>CORONAS PORCELANA EN VENEER</h3><p class="desc-corta">Coronas metal-cerámica o carillas completas diseñadas para restaurar el frente estético combinando resistencia base y belleza superficial.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 110</span>
-                    <figure class="imagen"><img src="imagen/CORONAS DE PORCELANA.jpg" alt="CORONAS DE PORCELANA" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONAS DE PORCELANA</h3><p class="desc-corta">Restauraciones de cobertura total elaboradas en cerámica para brindar una anatomía y traslucidez indetectable y natural.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 400</span>
+                        <figure class="imagen"><img src="imagen/CORONAS DE ZIRCONIO.jpg" alt="CORONAS DE ZIRCONIO" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONAS DE ZIRCONIO</h3><p class="desc-corta">Coronas totalmente libres de metal fresadas digitalmente. Brindan máxima biocompatibilidad, resistencia y un perfil altamente estético.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 60</span>
-                    <figure class="imagen"><img src="imagen/CORONAS DE METAL.png" alt="CORONAS DE METAL" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONAS DE METAL</h3><p class="desc-corta">Coronas 100% metálicas coladas (aleación no noble), extremadamente resistentes y duraderas, indicadas exclusivamente para el sector posterior.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 110</span>
+                        <figure class="imagen"><img src="imagen/CORONAS DE PORCELANA.jpg" alt="CORONAS DE PORCELANA" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONAS DE PORCELANA</h3><p class="desc-corta">Restauraciones de cobertura total elaboradas en cerámica para brindar una anatomía y traslucidez indetectable y natural.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 90</span>
-                    <figure class="imagen"><img src="imagen/CORONAS DE IVOCRON.png" alt="CORONAS DE IVOCRON" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONAS DE IVOCRON</h3><p class="desc-corta">Coronas elaboradas en resina acrílica mejorada, proporcionando una solución temporal estética y muy económica frente a la porcelana.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 60</span>
+                        <figure class="imagen"><img src="imagen/CORONAS DE METAL.png" alt="CORONAS DE METAL" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONAS DE METAL</h3><p class="desc-corta">Coronas 100% metálicas coladas (aleación no noble), extremadamente resistentes y duraderas, indicadas exclusivamente para el sector posterior.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 150</span>
-                    <figure class="imagen"><img src="imagen/CORONAS CON HOMBRO CERAMICO.png" alt="CORONAS CON HOMBRO CERAMICO" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONAS CON HOMBRO CERAMICO</h3><p class="desc-corta">Coronas metal-cerámica que eliminan el collar metálico en el margen cervical, evitando la antiestética línea oscura en la encía.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 90</span>
+                        <figure class="imagen"><img src="imagen/CORONAS DE IVOCRON.png" alt="CORONAS DE IVOCRON" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONAS DE IVOCRON</h3><p class="desc-corta">Coronas elaboradas en resina acrílica mejorada, proporcionando una solución temporal estética y muy económica frente a la porcelana.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 200</span>
-                    <figure class="imagen"><img src="imagen/CORONA DE IMPLANTE.jpg" alt="CORONA DE IMPLANTE" loading="lazy"></figure>
-                    <div class="nombre"><h3>CORONA DE IMPLANTE</h3><p class="desc-corta">Corona individual diseñada para ser cementada o atornillada sobre un pilar o implante dental, devolviendo anatomía y función masticatoria.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 150</span>
+                        <figure class="imagen"><img src="imagen/CORONAS CON HOMBRO CERAMICO.png" alt="CORONAS CON HOMBRO CERAMICO" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONAS CON HOMBRO CERAMICO</h3><p class="desc-corta">Coronas metal-cerámica que eliminan el collar metálico en el margen cervical, evitando la antiestética línea oscura en la encía.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 400</span>
-                    <figure class="imagen"><img src="imagen/BASE METALICA CON ACRILICO TRIPLEX.jpg" alt="BASE METALICA CON ACRILICO TRIPLEX" loading="lazy"></figure>
-                    <div class="nombre"><h3>BASE METALICA CON ACRILICO TRIPLEX</h3><p class="desc-corta">Prótesis parcial removible que combina un esqueleto metálico firme con acrílico inyectado Triplex para máxima duración e integración.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 200</span>
+                        <figure class="imagen"><img src="imagen/CORONA DE IMPLANTE.jpg" alt="CORONA DE IMPLANTE" loading="lazy"></figure>
+                        <div class="nombre"><h3>CORONA DE IMPLANTE</h3><p class="desc-corta">Corona individual diseñada para ser cementada o atornillada sobre un pilar o implante dental, devolviendo anatomía y función masticatoria.</p></div>
+                    </article>
 
-                <article class="cuadro item-catalogo reveal">
-                    <span class="categoria-badge">Ortodoncia</span><span class="precio">S/. 300</span>
-                    <figure class="imagen"><img src="imagen/ATACHES.png" alt="ATACHES" loading="lazy"></figure>
-                    <div class="nombre"><h3>ATACHES</h3><p class="desc-corta">Sistemas de anclaje de precisión (macho-hembra) ocultos dentro de las prótesis, eliminando ganchos metálicos para una estética superior.</p></div>
-                </article>
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 400</span>
+                        <figure class="imagen"><img src="imagen/BASE METALICA CON ACRILICO TRIPLEX.jpg" alt="BASE METALICA CON ACRILICO TRIPLEX" loading="lazy"></figure>
+                        <div class="nombre"><h3>BASE METALICA CON ACRILICO TRIPLEX</h3><p class="desc-corta">Prótesis parcial removible que combina un esqueleto metálico firme con acrílico inyectado Triplex para máxima duración e integración.</p></div>
+                    </article>
 
+                    <article class="cuadro item-catalogo reveal">
+                        <span class="precio">S/. 300</span>
+                        <figure class="imagen"><img src="imagen/ATACHES.png" alt="ATACHES" loading="lazy"></figure>
+                        <div class="nombre"><h3>ATACHES</h3><p class="desc-corta">Sistemas de anclaje de precisión (macho-hembra) ocultos dentro de las prótesis, eliminando ganchos metálicos para una estética superior.</p></div>
+                    </article>
+
+                </div>
             </div>
         </section>
     </main>
@@ -729,13 +848,11 @@
                 </div>
 
                 <div class="modal-info-area">
-                    <span class="modal-badge" id="modalCategory">Categoría</span>
                     <h2 class="modal-title" id="modalTitle">Producto</h2>
                     <div class="modal-price" id="modalPrice">S/ 0.00</div>
                     <p class="modal-desc" id="modalDesc">Descripción</p>
                     <ul class="modal-features">
                         <li><i class="fa-solid fa-circle-check"></i> Toque o pase el cursor para lupa de detalle.</li>
-                        <li><i class="fa-solid fa-circle-check"></i> Tecnología CAD/CAM de precisión.</li>
                         <li><i class="fa-solid fa-circle-check"></i> Calidad premium garantizada.</li>
                     </ul>
                     <a href="#" id="modalWhatsAppBtn" class="btn-primary" target="_blank" style="text-align: center; justify-content: center; width: 100%;">
@@ -760,7 +877,190 @@
             window.scrollTo(0, 0); 
 
             /* =========================================
-               PRELOADER Y MÚSICA DE FONDO
+               MAGIA PRO: CANVAS INTERACTIVO (PRELOADER)
+               Red Neuronal / Constelación que sigue al mouse
+               ========================================= */
+            const canvas = document.getElementById('preloader-canvas');
+            const ctx = canvas.getContext('2d');
+            let particlesArray = [];
+            let animationFrameId;
+            let isPreloaderActive = true;
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            let mouse = {
+                x: null,
+                y: null,
+                radius: 150
+            }
+
+            window.addEventListener('mousemove', function(event) {
+                if(!isPreloaderActive) return;
+                mouse.x = event.x;
+                mouse.y = event.y;
+            });
+
+            class Particle {
+                constructor(x, y, directionX, directionY, size, color) {
+                    this.x = x; this.y = y;
+                    this.directionX = directionX; this.directionY = directionY;
+                    this.size = size; this.color = color;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                    ctx.fillStyle = this.color;
+                    ctx.fill();
+                }
+                update() {
+                    if (this.x > canvas.width || this.x < 0) { this.directionX = -this.directionX; }
+                    if (this.y > canvas.height || this.y < 0) { this.directionY = -this.directionY; }
+
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx*dx + dy*dy);
+                    if (distance < mouse.radius + this.size){
+                        if(mouse.x < this.x && this.x < canvas.width - this.size * 10) { this.x += 2; }
+                        if(mouse.x > this.x && this.x > this.size * 10) { this.x -= 2; }
+                        if(mouse.y < this.y && this.y < canvas.height - this.size * 10) { this.y += 2; }
+                        if(mouse.y > this.y && this.y > this.size * 10) { this.y -= 2; }
+                    }
+                    this.x += this.directionX;
+                    this.y += this.directionY;
+                    this.draw();
+                }
+            }
+
+            function initParticles() {
+                particlesArray = [];
+                let numberOfParticles = (canvas.height * canvas.width) / 12000;
+                if(numberOfParticles > 100) numberOfParticles = 100; 
+                
+                for (let i = 0; i < numberOfParticles; i++) {
+                    let size = (Math.random() * 2) + 1;
+                    let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                    let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                    let directionX = (Math.random() * 1) - 0.5;
+                    let directionY = (Math.random() * 1) - 0.5;
+                    let color = '#00f2fe';
+                    particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+                }
+            }
+
+            function connectParticles() {
+                let opacityValue = 1;
+                for (let a = 0; a < particlesArray.length; a++) {
+                    for (let b = a; b < particlesArray.length; b++) {
+                        let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + 
+                                       ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                        if (distance < (canvas.width/7) * (canvas.height/7)) {
+                            opacityValue = 1 - (distance / 15000);
+                            ctx.strokeStyle = 'rgba(0, 242, 254,' + opacityValue + ')';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                            ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+            }
+
+            function animateParticles() {
+                if(!isPreloaderActive) return;
+                animationFrameId = requestAnimationFrame(animateParticles);
+                ctx.clearRect(0,0,innerWidth, innerHeight);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                }
+                connectParticles();
+            }
+
+            window.addEventListener('resize', function() {
+                if(isPreloaderActive) {
+                    canvas.width = innerWidth;
+                    canvas.height = innerHeight;
+                    initParticles();
+                }
+            });
+
+            initParticles();
+            animateParticles();
+
+            /* =========================================
+               SISTEMAS DE PARTÍCULAS CSS (LLUVIA, NIEVE, LUCIÉRNAGAS)
+               ========================================= */
+            
+            const heroRain = document.getElementById('hero-rain-container');
+            if (heroRain) {
+                for (let i = 0; i < 150; i++) {
+                    let drop = document.createElement('div');
+                    drop.classList.add('raindrop');
+                    drop.style.left = `${Math.floor(Math.random() * 100)}%`;
+                    drop.style.animationDelay = `${Math.random() * 5}s`;
+                    drop.style.animationDuration = `${Math.random() * 0.8 + 0.7}s`;
+                    drop.style.opacity = Math.random() * 0.3 + 0.1;
+                    heroRain.appendChild(drop);
+                }
+            }
+
+            const snowContainer = document.getElementById('snow-container');
+            if (snowContainer) {
+                for (let i = 0; i < 60; i++) {
+                    let flake = document.createElement('div');
+                    flake.classList.add('snowflake');
+                    let size = Math.random() * 3 + 1;
+                    flake.style.width = `${size}px`;
+                    flake.style.height = `${size}px`;
+                    flake.style.left = `${Math.random() * 100}%`;
+                    flake.style.animationDuration = `${Math.random() * 4 + 3}s`;
+                    flake.style.animationDelay = `${Math.random() * 5}s`;
+                    flake.style.opacity = Math.random() * 0.5 + 0.3;
+                    snowContainer.appendChild(flake);
+                }
+            }
+
+            const fireflyContainer = document.getElementById('firefly-container');
+            if (fireflyContainer) {
+                const colors = ['var(--accent-cyan)', 'var(--success)', '#fff'];
+                for (let i = 0; i < 40; i++) {
+                    let fly = document.createElement('div');
+                    fly.classList.add('firefly');
+                    let size = Math.random() * 3 + 1;
+                    let color = colors[Math.floor(Math.random() * colors.length)];
+                    fly.style.width = `${size}px`;
+                    fly.style.height = `${size}px`;
+                    fly.style.backgroundColor = color;
+                    fly.style.boxShadow = `0 0 10px 2px ${color}`;
+                    fly.style.left = `${Math.random() * 100}%`;
+                    fly.style.top = `${Math.random() * 100}%`;
+                    fly.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                    fly.style.animationDelay = `${Math.random() * 4}s`;
+                    fireflyContainer.appendChild(fly);
+                }
+            }
+
+            /* =========================================
+               RELÁMPAGOS
+               ========================================= */
+            const lightning = document.getElementById('lightning-flash');
+            if (lightning) {
+                function strike() {
+                    lightning.style.opacity = '0.7';
+                    setTimeout(() => lightning.style.opacity = '0', 50);
+                    setTimeout(() => lightning.style.opacity = '0.9', 150);
+                    setTimeout(() => lightning.style.opacity = '0', 250);
+                    setTimeout(() => lightning.style.opacity = '0.4', 400);
+                    setTimeout(() => lightning.style.opacity = '0', 500);
+                    let nextStrike = Math.random() * 7000 + 5000;
+                    setTimeout(strike, nextStrike);
+                }
+                setTimeout(strike, 3000);
+            }
+
+            /* =========================================
+               PRELOADER LOGIC & MÚSICA DE FONDO
                ========================================= */
             const preloader = document.getElementById('preloader');
             const btnEnterSite = document.getElementById('btnEnterSite');
@@ -777,6 +1077,9 @@
                 window.scrollTo(0, 0); 
                 preloader.classList.add('hidden');
                 document.body.style.overflow = ''; 
+                
+                isPreloaderActive = false;
+                cancelAnimationFrame(animationFrameId);
                 
                 bgMusic.volume = 0.4; 
                 bgMusic.play().then(() => {
@@ -814,7 +1117,6 @@
                 muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
                 muteBtn.style.color = 'var(--accent-cyan)';
 
-                // Función que muestra los controles y SIEMPRE los oculta después de 2.5s (pausa o play)
                 function showControls() {
                     videoContainer.classList.add('show-controls');
                     clearTimeout(controlsTimeout);
@@ -823,7 +1125,6 @@
                     }, 2500);
                 }
 
-                // Sincroniza la música de fondo según lo que haga el video
                 function syncAudioState() {
                     if (!video.paused && !video.muted) {
                         if (isMusicPlaying) {
@@ -844,61 +1145,45 @@
 
                 function togglePlay() {
                     if (video.paused) { 
-                        
-                        // === AQUÍ ESTÁ LA MAGIA === 
-                        // Cada vez que le des play, arranca desde cero automáticamente.
                         video.currentTime = 0; 
-
                         if (video.muted) {
                             video.muted = false;
                             muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
                             muteBtn.style.color = '#fff';
                         }
                         video.play().catch(e => console.log(e)); 
-                    } else { 
-                        video.pause(); 
-                    }
+                    } else { video.pause(); }
                 }
 
                 videoContainer.addEventListener('click', (e) => {
                     if (e.target.closest('.custom-controls')) return; 
-                    togglePlay();
-                    showControls();
+                    togglePlay(); showControls();
                 });
 
-                playPauseBtn.addEventListener('click', (e) => { 
-                    e.stopPropagation(); 
-                    togglePlay(); 
-                    showControls();
-                });
+                playPauseBtn.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); showControls(); });
 
                 muteBtn.addEventListener('click', (e) => {
-                    e.stopPropagation(); 
-                    video.muted = !video.muted;
+                    e.stopPropagation(); video.muted = !video.muted;
                     muteBtn.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
                     muteBtn.style.color = !video.muted ? '#fff' : 'var(--accent-cyan)';
-                    showControls(); 
-                    syncAudioState();
+                    showControls(); syncAudioState();
                 });
 
                 video.addEventListener('play', () => {
                     playPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
                     videoContainer.classList.add('is-playing');
-                    showControls(); 
-                    syncAudioState();
+                    showControls(); syncAudioState();
                 });
 
                 video.addEventListener('pause', () => {
                     playPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
                     videoContainer.classList.remove('is-playing');
-                    showControls(); // Al pausar, arranca el temporizador para ocultar la barra
-                    syncAudioState();
+                    showControls(); syncAudioState();
                 });
 
                 function formatTime(seconds) {
                     if (isNaN(seconds) || !isFinite(seconds)) return "0:00";
-                    let min = Math.floor(seconds / 60); 
-                    let sec = Math.floor(seconds % 60);
+                    let min = Math.floor(seconds / 60); let sec = Math.floor(seconds % 60);
                     return min + ':' + (sec < 10 ? '0' : '') + sec;
                 }
 
@@ -911,57 +1196,36 @@
                     }
                 });
                 
-                video.addEventListener('loadedmetadata', () => { 
-                    timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`; 
-                });
+                video.addEventListener('loadedmetadata', () => { timeDisplay.textContent = `0:00 / ${formatTime(video.duration)}`; });
                 
                 progressBar.addEventListener('input', (e) => { 
                     e.stopPropagation();
-                    if(!isNaN(video.duration) && isFinite(video.duration)) {
-                        video.currentTime = (e.target.value / 100) * video.duration; 
-                    }
+                    if(!isNaN(video.duration) && isFinite(video.duration)) { video.currentTime = (e.target.value / 100) * video.duration; }
                     showControls();
                 });
-                
                 progressBar.addEventListener('click', (e) => { e.stopPropagation(); showControls(); });
 
-                /* LA MAGIA DEL SCROLL: Pausa cuando no se ve, REINICIA A CERO y reproduce cuando vuelve */
                 const videoObserver = new IntersectionObserver((entries) => {
                     entries.forEach(entry => {
-                        // Si bajas y dejas de ver el video
                         if(!entry.isIntersecting) {
-                            if (!video.paused) {
-                                video.pause(); // Lo pausamos
-                                videoContainer.dataset.autoPaused = "true"; 
-                            }
-                        } 
-                        // Si subes y vuelves a ver el video
-                        else if (entry.isIntersecting) {
+                            if (!video.paused) { video.pause(); videoContainer.dataset.autoPaused = "true"; }
+                        } else if (entry.isIntersecting) {
                             if (videoContainer.dataset.autoPaused === "true") {
-                                
-                                video.currentTime = 0; // Empieza de cero
-                                
+                                video.currentTime = 0; 
                                 let playPromise = video.play();
-                                
                                 if (playPromise !== undefined) {
-                                    playPromise.then(_ => {
-                                        videoContainer.dataset.autoPaused = "false";
-                                    })
+                                    playPromise.then(_ => { videoContainer.dataset.autoPaused = "false"; })
                                     .catch(error => {
-                                        console.log("El navegador bloqueó el autoplay con sonido. Forzando silencio para reanudar.");
                                         video.muted = true;
                                         muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>';
                                         muteBtn.style.color = 'var(--accent-cyan)';
-                                        video.play();
-                                        syncAudioState();
-                                        videoContainer.dataset.autoPaused = "false";
+                                        video.play(); syncAudioState(); videoContainer.dataset.autoPaused = "false";
                                     });
                                 }
                             }
                         }
                     });
                 }, { threshold: 0.2 }); 
-                
                 videoObserver.observe(videoContainer);
             }
 
@@ -973,26 +1237,17 @@
 
             function aplicarFiltros() {
                 const textoBusqueda = buscador.value.toLowerCase().trim();
-
                 itemsCatalogo.forEach(item => {
                     const nombreItem = item.querySelector('.nombre h3').textContent.toLowerCase();
-
                     if (nombreItem.includes(textoBusqueda)) {
                         item.style.display = 'block';
-                        setTimeout(() => {
-                            item.style.opacity = '1';
-                            item.style.transform = 'scale(1) translateY(0)';
-                        }, 50);
+                        setTimeout(() => { item.style.opacity = '1'; item.style.transform = 'scale(1) translateY(0)'; }, 50);
                     } else {
-                        item.style.opacity = '0';
-                        item.style.transform = 'scale(0.8)';
-                        setTimeout(() => {
-                            item.style.display = 'none';
-                        }, 300); 
+                        item.style.opacity = '0'; item.style.transform = 'scale(0.8)';
+                        setTimeout(() => { item.style.display = 'none'; }, 300); 
                     }
                 });
             }
-
             if(buscador) { buscador.addEventListener('input', aplicarFiltros); }
 
             /* =========================================
@@ -1004,12 +1259,10 @@
             
             function applyZoom(clientX, clientY) {
                 const { left, top, width, height } = zoomContainer.getBoundingClientRect();
-                let x = ((clientX - left) / width) * 100;
-                let y = ((clientY - top) / height) * 100;
+                let x = ((clientX - left) / width) * 100; let y = ((clientY - top) / height) * 100;
                 x = Math.max(0, Math.min(100, x)); y = Math.max(0, Math.min(100, y));
                 mainImage.style.transformOrigin = `${x}% ${y}%`; mainImage.style.transform = 'scale(2.7)';
             }
-
             zoomContainer.addEventListener('mousemove', (e) => applyZoom(e.clientX, e.clientY));
             zoomContainer.addEventListener('mouseleave', () => { mainImage.style.transformOrigin = 'center center'; mainImage.style.transform = 'scale(1)'; });
             zoomContainer.addEventListener('touchmove', (e) => { e.preventDefault(); applyZoom(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
@@ -1020,7 +1273,7 @@
                ========================================= */
             const thumbSources = document.querySelectorAll('.thumb-img-source');
             const thumbBoxes = document.querySelectorAll('.thumb-box');
-            const mTitle = document.getElementById('modalTitle'), mPrice = document.getElementById('modalPrice'), mDesc = document.getElementById('modalDesc'), mCat = document.getElementById('modalCategory'), mWspBtn = document.getElementById('modalWhatsAppBtn');
+            const mTitle = document.getElementById('modalTitle'), mPrice = document.getElementById('modalPrice'), mDesc = document.getElementById('modalDesc'), mWspBtn = document.getElementById('modalWhatsAppBtn');
 
             thumbBoxes.forEach(box => {
                 box.addEventListener('click', function() {
@@ -1034,28 +1287,20 @@
                     const nombre = this.querySelector('h3').textContent;
                     const precio = this.querySelector('.precio').textContent;
                     const desc = this.querySelector('.desc-corta').textContent;
-                    const cat = this.querySelector('.categoria-badge').textContent;
 
-                    mainImage.src = imgPath; mTitle.textContent = nombre; mPrice.textContent = precio; mDesc.textContent = desc; mCat.textContent = cat;
+                    mainImage.src = imgPath; mTitle.textContent = nombre; mPrice.textContent = precio; mDesc.textContent = desc;
                     thumbSources.forEach(thumb => thumb.src = imgPath);
                     thumbBoxes.forEach(b => b.classList.remove('active')); thumbBoxes[0].classList.add('active');
 
                     const mensaje = encodeURIComponent(`Hola Rosas Dent, vengo del catálogo web y deseo solicitar: *${nombre}* (${precio}).`);
                     mWspBtn.href = `https://wa.me/51924833466?text=${mensaje}`;
 
-                    modal.classList.add('active'); 
-                    document.body.style.overflow = 'hidden'; 
+                    modal.classList.add('active'); document.body.style.overflow = 'hidden'; 
                 });
             });
 
             const closeModalBtn = document.getElementById('closeModal');
-            const closeModalFunc = () => { 
-                if(modal) { 
-                    modal.classList.remove('active'); 
-                    document.body.style.overflow = ''; 
-                    mainImage.style.transform = 'scale(1)'; 
-                }
-            };
+            const closeModalFunc = () => { if(modal) { modal.classList.remove('active'); document.body.style.overflow = ''; mainImage.style.transform = 'scale(1)'; } };
             if(closeModalBtn) closeModalBtn.addEventListener('click', (e) => { e.stopPropagation(); closeModalFunc(); });
             if(modal) modal.addEventListener('click', (e) => { if(e.target === modal) closeModalFunc(); });
 
@@ -1067,7 +1312,6 @@
             const btnUp = document.getElementById('btnUp');
             const sections = document.querySelectorAll("section, header");
             const navLinks = document.querySelectorAll(".navbar-menu .nav-link");
-
             const headerOffset = 80;
 
             window.addEventListener('scroll', () => {
@@ -1108,15 +1352,10 @@
                     const isActive = navMenu.classList.contains('active');
                     hamburger.innerHTML = isActive ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars-staggered"></i>';
                 });
-                navLinks.forEach(link => { 
-                    link.addEventListener('click', () => { 
-                        navMenu.classList.remove('active'); 
-                        hamburger.innerHTML = '<i class="fa-solid fa-bars-staggered"></i>'; 
-                    }); 
-                });
+                navLinks.forEach(link => { link.addEventListener('click', () => { navMenu.classList.remove('active'); hamburger.innerHTML = '<i class="fa-solid fa-bars-staggered"></i>'; }); });
             }
 
-            /* ANIMACIÓN REVEAL CORREGIDA PARA CELULARES */
+            /* ANIMACIÓN REVEAL */
             const revealElements = document.querySelectorAll('.reveal');
             if('IntersectionObserver' in window) {
                 const revealObserver = new IntersectionObserver((entries) => {
